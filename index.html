@@ -76,8 +76,8 @@
     <div class="hero"><h1 id="setupTitle">出題カードを選ぼう</h1><p>出題者が言語と難易度を選択中…</p></div>
     <div class="panel">
       <label>説明する言語</label>
-      <button class="choice selected" id="jaMode">🇬🇧 日本語のお題 → 英語で説明<br>例「ふとん」→ “You use it when you sleep.”</button>
-      <button class="choice" id="enMode">🇯🇵 英語のお題 → 日本語で説明<br>例 “umbrella” →「雨の日に使うもの」</button>
+      <button class="choice selected" id="jaMode">For Japanese：英語だけで説明<br>例：お題「apple」→ “A round red fruit.”</button>
+      <button class="choice" id="enMode">For non-Japanese：日本語だけで説明<br>例：お題「ふとん」→「寝るときに使うもの」</button>
       <label>説明の難易度</label>
       <select id="difficulty">
         <option>簡単</option><option>普通</option><option>難しい</option><option>地獄級</option>
@@ -91,11 +91,7 @@
     <div class="panel">
       <p id="roundInfo"></p>
       <div id="topic" class="topic"></div>
-      <div id="answerArea">
-        <label>答えを入力（回答言語は自由）</label>
-        <input id="answer" maxlength="100">
-        <button id="submitAnswer" class="alt">回答する</button>
-      </div>
+      <p id="spokenHint">答えは声に出して伝えよう！</p>
       <div id="answers"></div>
       <div id="judgeArea"></div>
       <div id="scoreboard" class="scores"></div>
@@ -268,8 +264,9 @@ async function drawCard() {
   const data = (await get(roomRef())).val();
   const difficulty = $("difficulty").value;
 
-  const available = words[mode]
-    .map((_, index) => mode + "-" + index)
+  const pool = mode === "ja" ? "en" : "ja";
+  const available = words[pool]
+    .map((_, index) => pool + "-" + index)
     .filter(key => !data.used?.[key]);
 
   if (!available.length) return error("この言語のお題を使い切りました");
@@ -281,9 +278,9 @@ async function drawCard() {
 
   await update(roomRef(), {
     status: "play",
-    mode: mode === "ja" ? "日本語のお題 → 英語で説明" : "英語のお題 → 日本語で説明",
+    mode: mode === "ja" ? "For Japanese：英語だけで説明" : "For non-Japanese：日本語だけで説明",
     difficulty,
-    topic: words[mode][index],
+    topic: words[pool][index],
     topicKey: key,
     speaker,
     answers: {},
@@ -302,7 +299,8 @@ function renderPlay(data) {
   $("roundInfo").textContent = "ROUND " + data.round + "　・　" + data.mode;
   $("topic").textContent = mine ? data.topic : "お題は出題者だけに表示";
 
-  $("answerArea").classList.toggle("hidden", mine || !!data.judge);
+  $("spokenHint").classList.toggle("hidden", !!data.judge);
+  $("spokenHint").textContent = mine ? "正解した人を選んでください" : "答えは声に出して伝えよう！";
   $("judgeArea").innerHTML = "";
   $("answers").classList.toggle("hidden", !mine || !!data.judge);
   $("next").classList.add("hidden");
@@ -310,9 +308,7 @@ function renderPlay(data) {
   const answers = data.answers || {};
 
   if (mine && !data.judge) {
-    $("answers").innerHTML = Object.entries(answers)
-      .map(([id, answer]) => `<button class="choice answerPick" data-id="${id}">${escapeHtml(data.players[id]?.name || "参加者")}：${escapeHtml(answer.text)}</button>`)
-      .join("") || "<p>回答待ち…</p>";
+    $("answers").innerHTML = Object.entries(data.players || {}).filter(([id]) => id !== uid).map(([id, player]) => `<button class="choice answerPick" data-id="${id}">${escapeHtml(player.name)} さんが正解！</button>`).join("");
 
     document.querySelectorAll(".answerPick").forEach(button => {
       button.onclick = () => resolveRound("correct", button.dataset.id);
@@ -328,7 +324,7 @@ function renderPlay(data) {
   }
 
   if (data.judge) {
-    $("answerArea").classList.add("hidden");
+    $("spokenHint").classList.add("hidden");
     $("judgeArea").textContent = data.judge.message;
     $("next").classList.toggle("hidden", !mine);
     $("next").onclick = nextRound;
@@ -340,20 +336,6 @@ function renderPlay(data) {
       .join("");
 }
 
-$("submitAnswer").onclick = async () => {
-  const text = $("answer").value.trim();
-  if (!text) return;
-
-  const data = (await get(roomRef())).val();
-  if (data.speaker === uid || data.judge) return;
-
-  await update(ref(db, "rooms/" + room + "/answers/" + uid), {
-    text,
-    at: Date.now()
-  });
-
-  $("answer").value = "";
-};
 
 async function resolveRound(kind, playerId) {
   const data = (await get(roomRef())).val();

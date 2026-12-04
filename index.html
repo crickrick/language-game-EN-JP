@@ -22,6 +22,7 @@
     .topic{text-align:center;font-size:38px;font-weight:900;background:#fff1b2;border:3px solid var(--navy);padding:25px;margin:15px 0}
     .hidden{display:none!important}.error{color:#a12238;font-weight:bold;text-align:center}
     .choice{background:#fff;text-align:left}.selected{background:#fff1b2!important}
+    #winner{white-space:pre-line;font-size:clamp(1.5rem,6vw,2.5rem);font-weight:900;line-height:1.5;background:#fff1b2;border:4px solid #17213d;border-radius:16px;padding:20px;box-shadow:5px 5px #17213d}
   </style>
 </head>
 <body>
@@ -413,7 +414,9 @@ async function nextRound() {
 
 function renderEnd(data) {
   show("end");
-  $("winner").textContent = (data.players[data.winner]?.name || "プレイヤー") + "の勝利！ / wins!";
+  const winners = Object.values(data.players || {}).filter(player => Number(player.score) >= Number(data.goal));
+  const names = winners.map(player => player.name).join(" ＆ ");
+  $("winner").textContent = "🎉 優勝 / Winner" + (winners.length > 1 ? "s" : "") + " 🎉\n" + (names || data.players[data.winner]?.name || "プレイヤー") + "！";
 
   $("finalScores").innerHTML = Object.values(data.players)
     .sort((a, b) => b.score - a.score)

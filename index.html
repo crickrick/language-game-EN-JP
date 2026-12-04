@@ -95,8 +95,8 @@
         <label>答えを入力（回答言語は自由）</label>
         <input id="answer" maxlength="100">
         <button id="submitAnswer" class="alt">回答する</button>
-        <div id="answers"></div>
       </div>
+      <div id="answers"></div>
       <div id="judgeArea"></div>
       <div id="scoreboard" class="scores"></div>
       <button id="next" class="hidden">次の問題へ</button>
@@ -290,7 +290,7 @@ async function drawCard() {
     judge: null
   });
 
-  await update(ref(db, "rooms/" + room + "/used/" + key), true);
+  await set(ref(db, "rooms/" + room + "/used/" + key), true);
 }
 
 function renderPlay(data) {
@@ -304,6 +304,7 @@ function renderPlay(data) {
 
   $("answerArea").classList.toggle("hidden", mine || !!data.judge);
   $("judgeArea").innerHTML = "";
+  $("answers").classList.toggle("hidden", !mine || !!data.judge);
   $("next").classList.add("hidden");
 
   const answers = data.answers || {};

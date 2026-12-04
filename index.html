@@ -133,6 +133,7 @@ let room = "";
 let host = false;
 let mode = "ja";
 let unsubscribe = null;
+let advancingRound = null;
 
 const wordPairs = {
   "簡単": [
@@ -648,7 +649,7 @@ function watchRoom() {
     $("lobbyText").textContent = host ? "メンバーが揃ったら開始！" : "ホストが開始するのを待っています";
 
     if (data.status === "lobby") show("lobby");
-    if (data.status === "setup") renderSetup(data);
+    if (data.status === "setup") { advancingRound = null; renderSetup(data); }
     if (data.status === "play") renderPlay(data);
     if (data.status === "end") renderEnd(data);
   });
@@ -736,9 +737,11 @@ function renderPlay(data) {
 
   if (data.judge) {
     $("spokenHint").classList.add("hidden");
-    $("judgeArea").textContent = data.judge.message;
-    $("next").classList.toggle("hidden", !mine);
-    $("next").onclick = nextRound;
+    $("judgeArea").textContent = data.judge.message + "　次へ進みます… / Moving on…";
+    if (mine && advancingRound !== data.round) {
+      advancingRound = data.round;
+      setTimeout(() => nextRound(data.round), 3000);
+    }
   }
 
   $("scoreboard").innerHTML = "<h3>スコア / Scores</h3>" +
@@ -798,8 +801,9 @@ async function languagePenalty() {
   });
 }
 
-async function nextRound() {
+async function nextRound(expectedRound) {
   const data = (await get(roomRef())).val();
+  if (!data || data.status !== "play" || !data.judge || data.speaker !== uid || data.round !== expectedRound) return;
   const ids = Object.keys(data.players);
   const nextIndex = (data.speakerIndex + 1) % ids.length;
   const winner = Object.entries(data.players).find(([, player]) => player.score >= data.goal);

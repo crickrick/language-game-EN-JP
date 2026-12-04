@@ -73,16 +73,16 @@
   </section>
 
   <section id="setup" class="screen">
-    <div class="hero"><h1 id="setupTitle">出題カードを選ぼう</h1><p>出題者が言語と難易度を選択中…</p></div>
+    <div class="hero"><h1 id="setupTitle">出題カードを選ぼう / Choose your mode</h1><p>出題者が言語と難易度を選択中… / The clue-giver is choosing a mode…</p></div>
     <div class="panel">
-      <label>説明する言語</label>
+      <label>説明する言語 / Language for clues</label>
       <button class="choice selected" id="jaMode">For Japanese：英語だけで説明<br>例：お題「apple」→ “A round red fruit.”</button>
-      <button class="choice" id="enMode">For non-Japanese：日本語だけで説明<br>例：お題「ふとん」→「寝るときに使うもの」</button>
-      <label>説明の難易度</label>
+      <button class="choice" id="enMode">For non-Japanese：日本語だけで説明 / Explain in Japanese only<br>例 / Example：「ふとん」→「寝るときに使うもの」(Something you use when sleeping)</button>
+      <label>説明の難易度 / Difficulty</label>
       <select id="difficulty">
-        <option>簡単</option><option>普通</option><option>難しい</option><option>地獄級</option>
+        <option value="簡単">簡単 / Easy</option><option value="普通">普通 / Normal</option><option value="難しい">難しい / Hard</option><option value="地獄級">地獄級 / Hell</option>
       </select>
-      <button id="draw">カードを引く 🎴</button>
+      <button id="draw">カードを引く / Draw a card 🎴</button>
     </div>
   </section>
 
@@ -95,12 +95,12 @@
       <div id="answers"></div>
       <div id="judgeArea"></div>
       <div id="scoreboard" class="scores"></div>
-      <button id="next" class="hidden">次の問題へ</button>
+      <button id="next" class="hidden">次の問題へ / Next round</button>
     </div>
   </section>
 
   <section id="end" class="screen">
-    <div class="hero"><h1>🏆 ゲーム終了！</h1><p id="winner"></p></div>
+    <div class="hero"><h1>🏆 ゲーム終了！ / Game over!</h1><p id="winner"></p></div>
     <div class="panel"><div id="finalScores"></div></div>
   </section>
 
@@ -253,8 +253,8 @@ function renderSetup(data) {
   const mine = speaker === uid;
 
   $("setupTitle").textContent = mine
-    ? "出題カードを選ぼう"
-    : (data.players[speaker]?.name || "出題者") + "が準備中…";
+    ? "出題カードを選ぼう / Choose your mode"
+    : (data.players[speaker]?.name || "出題者") + "が準備中… / is getting ready…";
 
   ["jaMode", "enMode", "difficulty", "draw"].forEach(id => $(id).disabled = !mine);
   $("draw").onclick = drawCard;
@@ -278,7 +278,7 @@ async function drawCard() {
 
   await update(roomRef(), {
     status: "play",
-    mode: mode === "ja" ? "For Japanese：英語だけで説明" : "For non-Japanese：日本語だけで説明",
+    mode: mode === "ja" ? "For Japanese：英語だけで説明" : "For non-Japanese：日本語だけで説明 / Explain in Japanese only",
     difficulty,
     topic: words[pool][index],
     topicKey: key,
@@ -294,13 +294,13 @@ function renderPlay(data) {
   show("play");
 
   const mine = data.speaker === uid;
-  $("turn").textContent = mine ? "あなたが出題者！" : (data.players?.[data.speaker]?.name || "出題者") + "が説明中";
-  $("publicState").textContent = "出題者が説明中…　難易度：" + data.difficulty;
+  $("turn").textContent = mine ? "あなたが出題者！ / You are the clue-giver!" : (data.players?.[data.speaker]?.name || "出題者") + "が説明中 / is giving clues";
+  $("publicState").textContent = "出題者が説明中 / Giving clues　難易度 / Difficulty: " + data.difficulty;
   $("roundInfo").textContent = "ROUND " + data.round + "　・　" + data.mode;
-  $("topic").textContent = mine ? data.topic : "お題は出題者だけに表示";
+  $("topic").textContent = mine ? data.topic : "お題は出題者だけに表示 / Only the clue-giver can see the word";
 
   $("spokenHint").classList.toggle("hidden", !!data.judge);
-  $("spokenHint").textContent = mine ? "正解した人を選んでください" : "答えは声に出して伝えよう！";
+  $("spokenHint").textContent = mine ? "正解した人を選んでください / Choose who answered correctly" : "答えは声に出して伝えよう！ / Say your answer aloud!";
   $("judgeArea").innerHTML = "";
   $("answers").classList.toggle("hidden", !mine || !!data.judge);
   $("next").classList.add("hidden");
@@ -308,15 +308,15 @@ function renderPlay(data) {
   const answers = data.answers || {};
 
   if (mine && !data.judge) {
-    $("answers").innerHTML = Object.entries(data.players || {}).filter(([id]) => id !== uid).map(([id, player]) => `<button class="choice answerPick" data-id="${id}">${escapeHtml(player.name)} さんが正解！</button>`).join("");
+    $("answers").innerHTML = Object.entries(data.players || {}).filter(([id]) => id !== uid).map(([id, player]) => `<button class="choice answerPick" data-id="${id}">${escapeHtml(player.name)} さんが正解！ / Correct answer</button>`).join("");
 
     document.querySelectorAll(".answerPick").forEach(button => {
       button.onclick = () => resolveRound("correct", button.dataset.id);
     });
 
     $("judgeArea").innerHTML = `
-      <button id="skip" class="alt">今回はパス／時間切れ</button>
-      <button id="language" style="background:#ffd45b">禁止言語を指摘された</button>
+      <button id="skip" class="alt">今回はパス／時間切れ / Skip</button>
+      <button id="language" style="background:#ffd45b">禁止言語を指摘された / Forbidden language spotted</button>
     `;
 
     $("skip").onclick = () => resolveRound("skip");
@@ -330,7 +330,7 @@ function renderPlay(data) {
     $("next").onclick = nextRound;
   }
 
-  $("scoreboard").innerHTML = "<h3>スコア</h3>" +
+  $("scoreboard").innerHTML = "<h3>スコア / Scores</h3>" +
     Object.values(data.players || {})
       .map(player => `<div>${escapeHtml(player.name)}：${player.score || 0}点</div>`)
       .join("");
@@ -347,9 +347,9 @@ async function resolveRound(kind, playerId) {
   if (kind === "correct") {
     players[playerId].score = (players[playerId].score || 0) + 1;
     players[data.speaker].score = (players[data.speaker].score || 0) + 1;
-    message = "正解！" + players[playerId].name + "さんと出題者に1点！";
+    message = "正解！" + players[playerId].name + "さんと出題者に1点！ / One point each to the answerer and clue-giver!";
   } else {
-    message = "この問題は終了。得点なし";
+    message = "この問題は終了。得点なし / Round skipped. No points.";
   }
 
   await update(roomRef(), {
@@ -362,9 +362,9 @@ async function languagePenalty() {
   const data = (await get(roomRef())).val();
   const others = Object.entries(data.players).filter(([id]) => id !== data.speaker);
 
-  $("judgeArea").innerHTML = "<p>指摘した人を選択</p>" +
+  $("judgeArea").innerHTML = "<p>指摘した人を選択 / Choose who spotted it</p>" +
     others.map(([id, player]) =>
-      `<button class="choice langPick" data-id="${id}">${escapeHtml(player.name)}に1点</button>`
+      `<button class="choice langPick" data-id="${id}">${escapeHtml(player.name)}に1点 / Award 1 point</button>`
     ).join("");
 
   document.querySelectorAll(".langPick").forEach(button => {
@@ -378,7 +378,7 @@ async function languagePenalty() {
         players,
         judge: {
           kind: "language",
-          message: "言語違反！" + players[button.dataset.id].name + "さんに1点。出題者には入りません。"
+          message: "言語違反！" + players[button.dataset.id].name + "さんに1点。出題者には入りません。 / One point to the player who spotted it."
         }
       });
     };
@@ -408,7 +408,7 @@ async function nextRound() {
 
 function renderEnd(data) {
   show("end");
-  $("winner").textContent = (data.players[data.winner]?.name || "プレイヤー") + "の勝利！";
+  $("winner").textContent = (data.players[data.winner]?.name || "プレイヤー") + "の勝利！ / wins!";
 
   $("finalScores").innerHTML = Object.values(data.players)
     .sort((a, b) => b.score - a.score)

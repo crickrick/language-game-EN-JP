@@ -311,7 +311,10 @@ function renderPlay(data) {
     $("answers").innerHTML = Object.entries(data.players || {}).filter(([id]) => id !== uid).map(([id, player]) => `<button class="choice answerPick" data-id="${id}">${escapeHtml(player.name)} さんが正解！ / Correct answer</button>`).join("");
 
     document.querySelectorAll(".answerPick").forEach(button => {
-      button.onclick = () => resolveRound("correct", button.dataset.id);
+      button.onclick = () => {
+        const player = data.players[button.dataset.id];
+        if (confirm(`「${player.name}」さんを正解にして、出題者とそれぞれに1点を渡しますか？\nAward 1 point each to ${player.name} and the clue-giver?`)) resolveRound("correct", button.dataset.id);
+      };
     });
 
     $("judgeArea").innerHTML = `
@@ -370,7 +373,9 @@ async function languagePenalty() {
   document.querySelectorAll(".langPick").forEach(button => {
     button.onclick = async () => {
       const fresh = (await get(roomRef())).val();
+      if (!fresh || fresh.judge || !fresh.players?.[button.dataset.id]) return;
       const players = fresh.players;
+      if (!confirm(`「${players[button.dataset.id].name}」さんに指摘の1点を渡しますか？ 出題者には点数は入りません。\nAward 1 point to ${players[button.dataset.id].name}?`)) return;
 
       players[button.dataset.id].score = (players[button.dataset.id].score || 0) + 1;
 

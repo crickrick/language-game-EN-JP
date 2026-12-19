@@ -1,117 +1,168 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>えいごだーけ オンライン</title>
-  <style>
-    :root{--navy:#17213d;--yellow:#f7d85b;--pink:#f08a8c;--mint:#bde7dc;--paper:#fffdf1}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--yellow);color:var(--navy);font-family:system-ui,"Noto Sans JP",sans-serif}
-    header{padding:18px 22px;background:var(--navy);color:var(--yellow);font-weight:900;font-size:23px;box-shadow:0 6px var(--pink)}
-    main{max-width:650px;margin:34px auto;padding:0 16px}
-    .screen{display:none}.screen.active{display:block}
-    .hero{text-align:center}.hero h1{font-size:34px;margin:10px}
-    .panel{background:var(--paper);border:4px solid var(--navy);border-radius:12px;padding:22px;margin-top:22px;box-shadow:7px 7px var(--navy)}
-    label{display:block;font-weight:800;margin:15px 0 6px}
-    input,textarea,select{font:inherit;padding:12px;width:100%;border:3px solid var(--navy);border-radius:8px}
-    button{font:inherit;font-weight:800;padding:13px;width:100%;margin:7px 0;border:3px solid var(--navy);border-radius:8px;background:var(--pink);cursor:pointer;box-shadow:3px 3px var(--navy)}
-    button.alt{background:var(--mint)}button:disabled{opacity:.5}
-    .code{text-align:center;font-size:34px;font-weight:900;letter-spacing:.15em;background:#fff1b2;padding:12px;border:2px dashed var(--navy)}
-    .players,.scores{line-height:1.9}.muted{text-align:center;color:#59627b}
-    .topic{text-align:center;font-size:38px;font-weight:900;background:#fff1b2;border:3px solid var(--navy);padding:25px;margin:15px 0}
-    .hidden{display:none!important}.error{color:#a12238;font-weight:bold;text-align:center}
-    .choice{background:#fff;text-align:left}.selected{background:#fff1b2!important}
-    #winner{white-space:pre-line;font-size:clamp(1.5rem,6vw,2.5rem);font-weight:900;line-height:1.5;background:#fff1b2;border:4px solid #17213d;border-radius:16px;padding:20px;box-shadow:5px 5px #17213d}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fa401c">
+<title>えいごだーけ！ | EIGO-DAKE</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DM+Sans:wght@500;700;900;1000&family=Noto+Sans+JP:wght@500;700;900&display=swap">
+<style>
+:root{--red:#fa401c;--ink:#151510;--paper:#fff8df;--blue:#133df5;--yellow:#ffe518;--heavy:"Dela Gothic One","Arial Black",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;overflow-x:clip;background:var(--red);color:var(--ink);font:700 16px/1.45 "DM Sans","Noto Sans JP",sans-serif;min-height:100svh}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.32' d='M0 0h160v160H0z'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.38}
+body[data-screen=wait]{background:var(--blue)}
+body[data-screen=end],body[data-screen=result]{background:var(--yellow)}
+header,main{width:min(100% - 40px,1020px);margin:auto}
+header,.row,.between,button,.tag,.mark,.tools,.steps{display:flex;align-items:center}
+header,.between{justify-content:space-between}
+header{height:76px;color:var(--paper)}
+[data-screen=end] header,[data-screen=result] header{color:var(--ink)}
+.mark{font-size:21px;letter-spacing:-1px;font-weight:1000;gap:8px}
+.mark svg{width:34px;height:32px}
+button,input{font:inherit;color:inherit;border:0;min-height:52px;border-radius:14px;touch-action:manipulation}
+button{cursor:pointer;background:none;padding:12px 16px;justify-content:center;gap:10px;font-weight:900;transition:transform .14s,background-color .15s}
+button:active:not(:disabled){transform:translateY(2px) scale(.975)}
+button:disabled{cursor:default;opacity:.52}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+header button:focus-visible{outline-color:currentColor}
+svg{width:24px;height:24px;flex:none}
+.tools{gap:8px}
+.tools button,.icon{padding:8px;min-height:44px;min-width:44px;border-radius:50%}
+.tools button{background:#14121724}
+.tools .locale{border-radius:30px;padding:8px 14px;gap:6px;font-size:15px}
+.tools .locale span{opacity:.64}
+.tools .locale b{text-decoration:underline;text-underline-offset:4px}
+main{min-height:calc(100svh - 76px);display:grid;grid-template-columns:minmax(0,1fr);align-items:center;padding:20px 0 max(44px,env(safe-area-inset-bottom))}
+.home{display:grid;grid-template-columns:1.19fr 1fr;align-items:center;gap:6%;padding-bottom:3vh}
+.poster{color:var(--paper);transform:rotate(-5deg);position:relative;isolation:isolate}
+.logo{font:400 clamp(72px,10.2vw,119px)/1.05 var(--heavy);letter-spacing:-.012em;margin:0;transform:skew(-10deg);-webkit-text-stroke:.016em;position:relative;z-index:1}
+.logo span{display:block;margin-left:14%}
+.art{display:block;width:98%;height:auto;overflow:visible;transform:rotate(5deg);margin:-1% auto 0}
+.intro{display:grid;gap:14px;color:var(--paper)}
+.intro h2{font-size:clamp(25px,3vw,36px);letter-spacing:-.045em;line-height:1.32;margin:0;font-weight:900;text-wrap:balance}
+.intro p{margin:0 0 12px;font-size:17px}
+input{width:100%;background:var(--paper);padding:16px;color:var(--ink);font-size:18px;border:2px solid transparent;min-width:0}
+input::placeholder{color:#615d52}
+.primary,.secondary{border-radius:50px;width:100%;font-size:19px;min-height:60px}
+.primary{background:var(--blue);color:white}
+.primary svg{stroke-width:3}
+.intro .primary{font-size:24px;min-height:70px}
+.secondary{background:var(--yellow);color:var(--ink)}
+@media(hover:hover){button:not(:disabled):hover{transform:translateY(-2px)}.primary:hover{background:#0929cb}.option:hover{border-color:var(--blue)}}
+.card,dialog{background:var(--paper);border-radius:25px;width:min(100%,510px);margin:auto;padding:clamp(20px,4vw,36px);color:var(--ink);border:0}
+.card{box-shadow:0 7px 0 #1e100d26;display:grid;gap:18px;min-width:0}
+.card input{background:#fff;border-color:#181810}
+.card h1,dialog h2{font:900 clamp(24px,5vw,34px)/1.32 "DM Sans","Noto Sans JP",sans-serif;letter-spacing:.005em;margin:0;overflow-wrap:anywhere}
+.card p,dialog p{margin:0;overflow-wrap:anywhere}
+.small,.sub{font-size:14px;color:#514e45;font-weight:700}
+.sub{display:block;margin-top:4px}
+.row{gap:10px}
+.tag{width:fit-content;gap:6px;background:var(--yellow);color:var(--ink);padding:6px 12px;border-radius:30px;font-size:14px;font-weight:900}
+.tag svg{width:19px;height:19px}
+.center{text-align:center;justify-items:center}
+.stack{display:grid;gap:10px;width:100%;min-width:0}
+.option,.person{background:#fff;border:2px solid #161610;text-align:left;justify-content:flex-start;min-height:68px;width:100%;font-size:17px}
+.option svg:last-child{margin-left:auto}
+.option>span,.person>span{min-width:0;overflow-wrap:anywhere}
+.option strong{color:var(--blue);display:block;font-size:20px}
+.option .badge,.avatar{display:grid;place-items:center;background:var(--blue);color:white;border-radius:50%;width:40px;height:40px;flex:none;font-weight:1000}
+.option:nth-child(even) .badge,.score:nth-child(even) .avatar{background:var(--yellow);color:var(--ink)}
+.steps{gap:14px;justify-content:center}
+.steps input{width:45%;font-size:36px;text-align:center;padding:8px;appearance:textfield}
+.steps input::-webkit-inner-spin-button{appearance:none}
+.steps button{border-radius:50%;width:54px;height:54px;background:var(--yellow);font-size:30px}
+.code{font:1000 clamp(25px,7.5vw,40px)/1.2 "DM Sans",sans-serif;letter-spacing:.05em;background:var(--yellow);width:100%}
+.score{display:flex;align-items:center;gap:10px;padding:8px 0;font-weight:900}
+.score+.score{border-top:1px dashed #0004}
+.score span:nth-child(2){flex:1;overflow-wrap:anywhere}
+.score b{font-size:21px}
+.score small{color:var(--blue);font-size:13px}
+.avatar{width:32px;height:32px}
+.word{background:var(--yellow);font:400 clamp(30px,8vw,46px)/1.22 var(--heavy);padding:22px 12px;text-align:center;overflow-wrap:anywhere;border-radius:16px;animation:draw .32s ease-out}
+.person{min-height:54px;justify-content:space-between}
+.person svg{color:var(--blue)}
+.actions{display:flex;gap:10px}
+.actions button{flex:1;background:#ede6d3;padding:10px}
+.actions button:first-child{background:var(--yellow)}
+.link{color:var(--blue);min-height:44px;padding:8px}
+.mini{width:min(60%,210px);margin:auto}
+.mini .art{transform:none}
+.waiting .art g,.dots{animation:bob 1.5s ease-in-out infinite alternate}
+.waiting .art g:nth-child(2){animation-delay:-1s}
+.big{font:400 32px/1.3 var(--heavy);color:var(--blue);overflow-wrap:anywhere}
+.medal{width:90px;height:90px;color:var(--blue);transform:rotate(-9deg);animation:draw .45s}
+dialog{width:min(100% - 32px,440px);max-height:88svh;overscroll-behavior:contain}
+dialog[open]{display:grid;gap:16px;animation:enter .2s ease-out}
+dialog::backdrop{background:#0b102694;backdrop-filter:blur(4px)}
+body:has(dialog[open]){overflow:hidden}
+#notice,#network{position:fixed;bottom:16px;left:50%;translate:-50% 0;background:var(--ink);color:white;border-radius:16px;max-width:92vw;width:max-content;z-index:4}
+#notice:not(:empty),#network:not(:empty){padding:12px 18px}
+#network{top:6px;bottom:auto;font-size:13px}
+.enter{animation:enter .22s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}}
+@keyframes draw{from{opacity:0;transform:translateY(12px) rotate(-5deg) scale(.9)}}
+@keyframes bob{to{transform:translateY(-7px)}}
+@media(max-width:740px){
+ header{height:62px}.mark{font-size:17px;gap:5px}.mark svg{width:27px}
+ main{min-height:calc(100svh - 62px);padding:12px 0 max(24px,env(safe-area-inset-bottom))}
+ .home{display:flex;flex-direction:column;gap:clamp(14px,3svh,30px);padding:0;margin:auto;width:min(100%,430px)}
+ .poster{width:min(88%,42svh,365px);container-type:inline-size}
+ .logo{font-size:26cqw;margin-left:4%}.logo span{margin-left:14%}
+ .intro{width:100%;gap:10px;min-width:0}.intro input{min-width:0}.intro h2{font-size:clamp(22px,5.9vw,29px)}
+ .intro p{font-size:14px;margin:0 0 4px}.intro .primary{min-height:58px;font-size:21px}
+ input{padding:12px 14px}.card{gap:14px}.card h1{font-size:25px}
+ .option{padding:12px;gap:8px}.tools{gap:3px}
+}
+@media(max-width:365px){header,main{width:calc(100% - 26px)}.card{padding:16px}.option strong{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+h1:focus{outline:none}
+[data-screen=end] .mark path+path,[data-screen=result] .mark path+path{fill:var(--blue)}
+.card,.stack,form{grid-template-columns:minmax(0,1fr)}
+.card{position:relative;isolation:isolate}
+.card:before{content:"";position:absolute;top:-12px;right:22px;width:56px;height:28px;transform:rotate(8deg);background:repeating-linear-gradient(112deg,var(--blue) 0 9px,transparent 9px 15px);clip-path:polygon(20% 0,100% 0,80% 100%,0 100%)}
+[data-screen=wait] .card:before{background:repeating-linear-gradient(112deg,var(--yellow) 0 9px,transparent 9px 15px)}
+[data-screen=wait] .card h1{font-size:clamp(21px,5.5vw,27px)}
+[data-screen=end] .big{line-height:1.5}
+[data-screen=end] .medal{filter:drop-shadow(4px 4px 0 var(--yellow))}
+[data-screen=end] .card:before,[data-screen=result] .card:before{background:repeating-linear-gradient(112deg,var(--red) 0 9px,transparent 9px 15px)}
+[data-screen=play] .word{position:relative;padding:32px 24px;line-height:1.28;text-wrap:balance;font-family:"DM Sans","Noto Sans JP",sans-serif;font-weight:1000}
+.word:before,.word:after{position:absolute;color:var(--blue);font:1000 50px/1 "DM Sans",sans-serif}
+.word:before{content:"“";top:4px;left:10px}
+.word:after{content:"”";bottom:-15px;right:10px}
+[data-screen=play] main{align-items:start;padding-top:clamp(20px,8vh,92px)}
+[data-screen=play] .actions{position:sticky;bottom:8px;background:var(--paper);padding:6px 0;box-shadow:0 8px var(--paper)}
+@media(min-width:741px){
+ .poster{width:min(100%,69svh);margin:auto;container-type:inline-size}
+ .logo{font-size:25cqw}
+ .home{padding:0}
+}
+@media(max-height:680px) and (min-width:741px){
+ header{height:60px}main{min-height:calc(100svh - 60px);padding:10px 0 22px}
+ .poster{width:min(100%,65svh)}
+}
+@media(max-width:740px){
+ .poster{width:min(94%,42svh,365px)}
+ .logo{margin-left:2%}
+}
+@media(max-width:740px) and (max-height:680px){
+ .poster{width:min(85%,37svh)}
+ .intro h2{font-size:21px}
+}
+</style>
 </head>
 <body>
-<header>★ えいごだーけ</header>
-
-<main>
-  <section id="home" class="screen active">
-    <div class="hero"><h1>ことばで遊ぼう！</h1><p>説明して、当ててもらって、勝利点を目指そう。</p></div>
-    <div class="panel">
-      <label>ニックネーム</label>
-      <input id="name" maxlength="16" placeholder="あきら">
-      <button id="go">はじめる</button>
-    </div>
-  </section>
-
-  <section id="menu" class="screen">
-    <div class="hero"><h1>どうやって遊ぶ？</h1></div>
-    <div class="panel">
-      <button id="new">ルームを作る</button>
-      <button class="alt" id="join">パスワードで参加</button>
-    </div>
-  </section>
-
-  <section id="create" class="screen">
-    <div class="hero"><h1>勝利点を決めよう</h1></div>
-    <div class="panel">
-      <input id="goal" type="number" min="1" value="5">
-      <button id="make">ルーム作成</button>
-    </div>
-  </section>
-
-  <section id="joinbox" class="screen">
-    <div class="hero"><h1>ルームに参加</h1></div>
-    <div class="panel">
-      <label>パスワード</label>
-      <input id="roomInput" maxlength="8">
-      <button id="enter" class="alt">参加する</button>
-    </div>
-  </section>
-
-  <section id="lobby" class="screen">
-    <div class="hero"><h1>待機室</h1><p id="lobbyText">参加者を待っています</p></div>
-    <div class="panel">
-      <div class="code" id="roomCode"></div>
-      <div class="players" id="players"></div>
-      <p>勝利点：<b id="goalOut"></b> 点</p>
-      <button id="start">ゲーム開始</button>
-    </div>
-  </section>
-
-  <section id="setup" class="screen">
-    <div class="hero"><h1 id="setupTitle">出題カードを選ぼう / Choose your mode</h1><p>出題者が言語と難易度を選択中… / The clue-giver is choosing a mode…</p></div>
-    <div class="panel">
-      <label>説明する言語 / Language for clues</label>
-      <button class="choice selected" id="jaMode">For Japanese：英語だけで説明<br>例：お題「apple」→ “A round red fruit.”</button>
-      <button class="choice" id="enMode">For non-Japanese：日本語だけで説明 / Explain in Japanese only<br>例 / Example：「ふとん」→「寝るときに使うもの」(Something you use when sleeping)</button>
-      <label>説明の難易度 / Difficulty</label>
-      <select id="difficulty">
-        <option value="簡単">簡単 / Easy</option><option value="普通">普通 / Normal</option><option value="難しい">難しい / Hard</option><option value="地獄級">地獄級 / Hell</option>
-      </select>
-      <button id="draw">カードを引く / Draw a card 🎴</button>
-    </div>
-  </section>
-
-  <section id="play" class="screen">
-    <div class="hero"><h1 id="turn"></h1><p id="publicState"></p></div>
-    <div class="panel">
-      <p id="roundInfo"></p>
-      <div id="topic" class="topic"></div>
-      <p id="spokenHint">答えは声に出して伝えよう！</p>
-      <div id="answers"></div>
-      <div id="judgeArea"></div>
-      <div id="scoreboard" class="scores"></div>
-      <button id="next" class="hidden">次の問題へ / Next round</button>
-    </div>
-  </section>
-
-  <section id="end" class="screen">
-    <div class="hero"><h1>🏆 ゲーム終了！ / Game over!</h1><p id="winner"></p></div>
-    <div class="panel"><div id="finalScores"></div><button id="replay" class="hidden">もう一度遊ぶ / Play again</button><p class="muted">このルームで出たお題は再戦でも出ません / Used words stay excluded in this room.</p></div>
-  </section>
-
-  <p id="error" class="error"></p>
-</main>
-
+<header><div class="mark"><svg viewBox="0 0 40 36" fill="currentColor"><path d="M0 14a14 14 0 1 1 10 13L1 32l3-8Q0 20 0 14"/><path fill="#ffe518" d="M40 22a11 11 0 1 0-9 11l8 3-2-6q3-3 3-8"/></svg>EIGO-DAKE</div><div class="tools"></div></header>
+<main id="app"></main>
+<div id="notice" role="status"></div><div id="network" role="status"></div>
+<dialog id="sheet" aria-labelledby="dialogTitle"></dialog>
 <script type="module">
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, set, get, update, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, runTransaction, get, update, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyAegX7MMVWdlYU6F8DuFslr4weRqpz9mX8",
@@ -133,8 +184,6 @@ let room = "";
 let host = false;
 let mode = "ja";
 let unsubscribe = null;
-let advancingRound = null;
-
 const wordPairs = {
   "簡単": [
     "apple|りんご",
@@ -547,22 +596,8 @@ const wordPairs = {
 };
 const difficultyIds = {"簡単":"easy","普通":"normal","難しい":"hard","地獄級":"hell"};
 
-function show(id) {
-  document.querySelectorAll(".screen").forEach(x => x.classList.toggle("active", x.id === id));
-  error("");
-  scrollTo(0, 0);
-}
-
 function roomRef() {
   return ref(db, "rooms/" + room);
-}
-
-function saveChanges(changes) {
-  return update(roomRef(), { ...changes, lastActiveAt: serverTimestamp() });
-}
-
-function error(text) {
-  $("error").textContent = text;
 }
 
 function roomCode() {
@@ -577,287 +612,447 @@ function escapeHtml(value) {
   }[c]));
 }
 
-signInAnonymously(auth).catch(e => error(e.message));
-onAuthStateChanged(auth, user => uid = user?.uid || "");
-
-$("go").onclick = () => {
-  name = $("name").value.trim();
-  if (!name) return error("ニックネームを入力してください");
-  show("menu");
+const root = $("app");
+const sheet = $("sheet");
+const paths = {
+  arrow:"M4 12h16m-7-7 7 7-7 7",
+  back:"M20 12H4m7-7-7 7 7 7",
+  check:"m4 12 5 5L20 6",
+  add:"M4 12h16M12 4v16",
+  copy:"M8 8h13v13H8zM4 16H3V3h13v1",
+  users:"M15 20v-2a6 6 0 0 0-12 0v2M9 3a4 4 0 1 0 .01 8A4 4 0 0 0 9 3M17 4q6 3 0 6m0 3q5 1 5 7",
+  mic:"M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1m-7 8v4",
+  chat:"M3 4h18v13H9l-6 5zM8 10h.1m4 0h.1m4 0h.1",
+  trophy:"M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v5m-5 1h10",
+  flag:"M5 22V3q4-2 8 0t8 0v11q-4 2-8 0t-8 0",
+  help:"M9 8a3 3 0 1 1 5 2.3q-2 1.2-2 3.2M12 17h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0",
+  skip:"m4 5 11 7-11 7zM19 5v14",
+  close:"M5 5l14 14M5 19 19 5"
 };
-
-$("new").onclick = () => show("create");
-$("join").onclick = () => show("joinbox");
-
-$("make").onclick = async () => {
-  if (!uid) return error("接続中です。少し待ってください");
-
-  room = roomCode();
-  host = true;
-
-  await set(roomRef(), {
-    lastActiveAt: serverTimestamp(),
-    status: "lobby",
-    goal: Math.max(1, Number($("goal").value) || 5),
-    players: { [uid]: { name, score: 0 } },
-    used: {},
-    round: 0
-  });
-
-  watchRoom();
-  show("lobby");
-};
-
-$("enter").onclick = async () => {
-  if (!uid) return error("接続中です");
-
-  room = $("roomInput").value.trim().toUpperCase();
-  if (!/^[A-Z0-9]{4,8}$/.test(room)) return error("パスワードを確認してください");
-  const data = (await get(roomRef())).val();
-
-  if (!data) return error("ルームが見つかりません");
-  if (data.status !== "lobby") return error("このゲームはすでに始まっています");
-
-  await saveChanges({ ["players/" + uid]: { name, score: 0 } });
-  host = false;
-  watchRoom();
-  show("lobby");
-};
-
-$("start").onclick = async () => {
-  const data = (await get(roomRef())).val();
-  if (Object.keys(data.players || {}).length < 2) return error("2人以上で開始してください");
-  await saveChanges({ status: "setup", round: 1, speakerIndex: 0 });
-};
-
-$("jaMode").onclick = () => setMode("ja");
-$("enMode").onclick = () => setMode("en");
-
-function setMode(value) {
-  mode = value;
-  saveChanges({}).catch(() => error("通信を確認してください"));
-  $("jaMode").classList.toggle("selected", value === "ja");
-  $("enMode").classList.toggle("selected", value === "en");
+function icon(key,cls=""){
+  return `<svg class="${cls}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
+}
+const art = `<svg class="art" viewBox="0 0 410 246" aria-hidden="true">
+  <defs><path id="quote" d="M0 45Q0 11 44 0l5 12Q28 19 27 29C65 25 56 78 24 74Q0 73 0 45Z"/></defs>
+  <g><path fill="#113bff" d="M255 87C258 140 200 181 127 184L25 227l36-60C-56 112 20-2 146 2 214 3 251 38 255 87Z"/>
+  <g transform="translate(61 56) rotate(-10)" fill="#100f0d"><use href="#quote"/><use href="#quote" x="60"/></g></g>
+  <g><path fill="#ffeb0b" d="M398 149C398 180 380 199 356 211L385 243 308 224C235 232 166 199 165 145 164 100 218 65 286 68 350 70 398 103 398 149Z"/>
+  <g transform="translate(337 187) rotate(186)" fill="#100f0d"><use href="#quote"/><use href="#quote" x="60"/></g></g>
+  <path stroke="#fff8df" stroke-width="10" d="m283 48 9-37m13 43 29-38m-8 49 33-18M130 201l-28 29m49-24-13 35m-31-47-28 11"/>
+</svg>`;
+let lang=localStorage.getItem("eigoLang") || "ja";
+const tr=(ja,en)=>lang==="ja"?ja:en;
+const esc=escapeHtml;
+const levels=Object.keys(wordPairs);
+const levelName=i=>tr(levels[i],["Easy","Normal","Hard","Hell"][i]);
+const invite=location.hash.slice(1).toUpperCase();
+let entry=/^[A-Z2-9]{8}$/.test(invite)?invite:"";
+let screen="home", game=null, busy=false, messageTimer, roundTimer;
+let goal=5, connected=false, viewKey="";
+let nick=localStorage.getItem("eigoNick") || "";
+let pendingAction=null;
+function notice(message){
+  clearTimeout(messageTimer);
+  $("notice").textContent=message;
+  messageTimer=setTimeout(()=>$("notice").textContent="",3500);
+}
+function button(id,label,cls="primary",glyph="",extra=""){
+  return `<button type="button" class="${cls}" data-action="${id}" ${extra}>${label}${glyph?icon(glyph):""}</button>`;
+}
+function symbol(id,glyph,label){
+  return button(id,"","icon",glyph,`aria-label="${label}"`);
+}
+function tag(glyph,label){return `<span class="tag">${icon(glyph)}${label}</span>`;}
+function heading(title,back){
+  return `<div class="row">${back?symbol(back,"back",tr("戻る","Back")):""}<h1 tabindex="-1">${title}</h1></div>`;
+}
+function card(html,cls=""){return `<section class="card ${cls}">${html}</section>`;}
+function paint(key,html){
+  const changed=key!==viewKey;
+  if(changed){
+    sheet.close();
+    pendingAction=null;
+    notice("");
+    window.scrollTo(0,0);
+  }
+  document.documentElement.lang=lang;
+  document.body.dataset.screen=screen;
+  document.querySelector(".tools").innerHTML=button("locale",tr("<b>JP</b> / <span>EN</span>","<span>JP</span> / <b>EN</b>"),"locale","",`aria-label="${tr("Switch to English","日本語に切り替え")}"`)+symbol("help","help",tr("遊び方","How to play"));
+  root.innerHTML=html;
+  if(changed){
+    root.firstElementChild.classList.add("enter");
+    root.querySelector("h1")?.focus({preventScroll:true});
+  }
+  viewKey=key;
+}
+function modal(title,content){
+  sheet.innerHTML=`<div class="between"><h2 id="dialogTitle">${title}</h2>${symbol("cancel","close",tr("閉じる","Close"))}</div>${content}`;
+  sheet.showModal();
+}
+function help(){
+  modal(tr("遊び方","How to play"),`<p>${tr("2人以上で集まり、1人がルームを作ってパスワードを共有します。","Gather in person. One player creates a room and shares the code.")}</p>
+    ${tag("mic",tr("出題者","Clue-giver"))}<p>${tr("選んだ言語だけで、お題を言わずに説明。正解した人を選ぶと、2人に1点ずつ。","Give hints only in your chosen language without saying the word. Pick the correct guesser. You both get a point.")}</p>
+    ${tag("chat",tr("回答者","Guessers"))}<p>${tr("答えは好きな言語で、声に出して！ 出題者が別の言語を使ったら、本人より先に指摘した人だけに1点。","Guess aloud in any language. Catch a language slip before the speaker notices it and only you score a point.")}</p>
+    ${tag("trophy",tr("勝利条件","Winning"))}<p>${tr("目標点に先に届いた人が優勝。同時なら全員優勝！","First to reach the goal wins. Ties share the win!")}</p>${button("cancel",tr("わかった","Got it"))}`);
+}
+function render(){
+  if(game) return renderRoom();
+  const arrow=icon("arrow");
+  const mini=`<div class="mini">${art}</div>`;
+  if(screen==="home"){
+    paint(screen,`<section class="home"><div class="poster"><h1 tabindex="-1" class="logo" aria-label="えいごだーけ">えいご<span>だーけ</span></h1>${art}</div>
+      <form class="intro" data-submit="go"><h2>${tr("ことばをヒントに、<br>お題を当てよう！","Give a clue.<br>Guess the word!")}</h2>
+      <p>${tr("英語か日本語で説明。答えは声に出して！","Give clues in English or Japanese. Guess out loud!")}</p>
+      <input id="name" aria-label="${tr("ニックネーム","Nickname")}" maxlength="16" autocomplete="nickname" placeholder="${tr("ニックネーム","Nickname")}" value="${esc(nick)}" enterkeyhint="go">
+      <button class="primary">${entry?tr("招待に参加","Join room"):tr("はじめる","Let's play")}${arrow}</button></form></section>`);
+  }else if(screen==="menu"){
+    paint(screen,card(heading(tr("ルームを選ぼう","Choose a room"),"home")+mini+
+      button("create",tr("ルームを作る","Create a room"),"primary","add")+
+      button("join",tr("パスワードで参加","Join with a code"),"secondary","arrow")+
+      `<p class="small">${tr("参加名","Playing as")}　${esc(nick)}</p>`));
+  }else if(screen==="create"){
+    paint(screen,card(heading(tr("何点先取？","Points to win"),"menu")+
+      `<form class="stack" data-submit="make"><div class="steps">
+      ${button("minus","−","","",'aria-label="-1"')}<input id="goal" inputmode="numeric" aria-label="${tr("勝利点","Goal")}" value="${esc(goal)}">${button("plus","+","","",'aria-label="+1"')}</div>
+      <p class="small" style="text-align:center;margin:8px 0 16px">${tr("1点ずつ変更、または数字を直接入力","Use + / − or type a number")}</p>
+      <button class="primary">${tr("ルームを作成","Create room")}${arrow}</button></form>`));
+  }else{
+    paint(screen,card(heading(tr("ルームに参加","Join a room"),"menu")+
+      `<form class="stack" data-submit="enter"><input id="roomInput" aria-label="${tr("パスワード","Room code")}" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-transform:uppercase" placeholder="${tr("8文字のパスワード","8-character code")}" value="${esc(entry)}">
+      <button class="primary">${tr("参加する","Join")}${arrow}</button></form>`));
+  }
 }
 
-$("difficulty").onchange = () => saveChanges({}).catch(() => error("通信を確認してください"));
+function speakerOf(data){
+  const ids=Object.keys(data.players);
+  return data.status==="setup" ? ids[data.speakerIndex%ids.length] : data.speaker;
+}
+function scores(){
+  const list=Object.entries(game.players).sort((a,b)=>b[1].score-a[1].score);
+  return '<div style="width:100%;text-align:left">'+list.map(([id,p],i)=>
+    `<div class="score"><span class="avatar">${p.score>=game.goal?icon("trophy"):esc(Array.from(p.name)[0])}</span><span>${esc(p.name)} ${id===uid?"<small>"+tr("自分","You")+"</small>":""}</span><b>${p.score}</b></div>`).join("")+"</div>";
+}
+function choose(id,badge,title,example){
+  return button(id,`<span class="badge">${badge}</span><span><strong>${title}</strong><span class="sub">${example}</span></span>`,"option","arrow");
+}
+function modeLabel(m){
+  return m==="ja"?tr("英語だけで説明","English clues only"):tr("日本語だけで説明","Japanese clues only");
+}
+function turnHeader(){
+  return `<div class="between">${tag("trophy",tr(game.goal+"点先取","Goal "+game.goal))}${button("scores","R"+game.round+" · "+tr("得点","Scores"),"link","users")}</div>`;
+}
+function renderRoom(){
+  const speaker=speakerOf(game), mine=uid===speaker;
+  const who=esc(game.players[speaker]?.name||"");
+  const count=Object.keys(game.players).length;
+  const mini=`<div class="mini waiting">${art}</div>`;
+  let html;
+  screen=game.status;
+  if(screen==="lobby"){
+    html=card(heading(tr("待機室","Lobby"))+
+      (host?`<div class="stack"><p class="small">${tr("パスワードをタップしてコピー","Tap to copy the room code")}</p>${button("copy",room,"code","copy")}${button("share",tr("招待リンクをコピー","Copy invite link"),"link","copy")}</div>`:tag("chat",room))+
+      `<div class="between">${tag("users",tr(count+"人",count+" players"))}${tag("trophy",tr(game.goal+"点先取","Goal "+game.goal))}</div>`+
+      scores()+(host?button("start",count<2?tr("あと1人で開始","Waiting for one more"):tr("ゲーム開始","Start game"),"primary","arrow",count<2?"disabled":""):
+      `<p class="small">${tr("ホストが開始するのを待っています…","Waiting for the host to start…")}</p>`+button("leave",tr("退出する","Leave room"),"link")));
+  }else if(screen==="end"){
+    const winners=Object.values(game.players).filter(p=>p.score>=game.goal).map(p=>esc(p.name));
+    html=card(icon("trophy","medal")+heading(tr("優勝！",winners.length>1?"Winners!":"Winner!"))+
+      `<div class="big">${winners.join(" & ")}</div>`+scores()+
+      (host?button("replay",tr("もう一度遊ぶ","Play again"),"primary","arrow")+`<p class="small">${tr("使用済みのお題は引き継ぎます","Used words stay excluded.")}</p>`:tr("ホストが再戦を選べます","Waiting for the host"))+button("leave",tr("ホームに戻る","Back home"),"link"),"center");
+  }else if(game.judge){
+    screen="result";
+    const j=game.judge;
+    const labels={correct:tr("正解！","Correct!"),language:tr("ナイス指摘！","Good catch!"),skip:tr("パス","Pass")};
+    html=card(tag("chat","ROUND "+game.round)+heading(labels[j.kind])+
+      `<div class="big">${esc(game.topic)}</div><p>${j.awards?j.awards.map(id=>esc(game.players[id].name)+" +1").join("　"):j.kind==="skip"?tr("得点なし","No points"):esc(j.message)}</p>`+
+      scores()+`<p class="small">${tr("まもなく次へ…","Moving on…")}</p>`,"center");
+    scheduleAdvance();
+  }else if(!mine){
+    screen="wait";
+    const hint=game.status==="play"?tr("が説明中"," is giving clues"):game.stage==="level"?tr("が難易度を選択中…"," is choosing difficulty…"):tr("が言語を選択中…"," is choosing a language…");
+    html=card(turnHeader()+mini+heading(who+hint)+
+      (game.status==="play"?tag("mic",modeLabel(game.clueMode|| (game.mode?.startsWith("For Japanese")?"ja":"en"))+" · "+levelName(levels.indexOf(game.difficulty)))+
+        `<p>${tr("好きな言語で、声に出して答えよう！","Guess out loud in any language!")}</p>`:tag("chat",tr("あなたは回答者","You're guessing"))));
+  }else if(screen==="setup"){
+    const level=game.stage==="level";
+    if(level) mode=game.clueMode;
+    const levelEnglish=level&&mode==="en"&&lang==="ja";
+    const choices=level?levels.map((label,i)=>{
+      const example=wordPairs[label][[0,2,1,9][i]].split("|")[mode==="ja"?0:1];
+      const left=wordPairs[label].some((_,n)=>!game.used?.[difficultyIds[label]+"-"+n]);
+      return left?choose("level"+i,["●","◆","★","!!"][i],levelName(i)+(levelEnglish?" / "+["Easy","Normal","Hard","Hell"][i]:""),tr("例　","e.g. ")+example):button("empty",levelName(i)+" · "+tr("使用済み","All used"),"option","","disabled");
+    }).join(""):choose("ja","EN",tr("英語だけで説明","English clues only"),"For Japanese<br>apple → A round red fruit.")+
+    choose("en","あ",tr("日本語だけで説明","Japanese clues only"),"For non-Japanese · Japanese only<br>ふとん → 寝るときに使うもの<br>Something you use when sleeping");
+    html=card(turnHeader()+tag("mic",level?(levelEnglish?"日本語のみ / Japanese only":modeLabel(mode)):tr("あなたが出題者","You're giving clues"))+
+      heading(level?(levelEnglish?"Choose difficulty":tr("難易度を選ぼう","Choose difficulty")):tr("何語で説明する？","Choose a clue language"),level?"modes":"")+
+      `<div class="stack">${choices}</div>`+(level?`<p class="small">${levelEnglish?"Tap to draw. Keep your screen private!":tr("選ぶとお題が出ます。画面は自分だけに！","Tap to draw. Keep your screen private!")}</p>`:""));
+  }else{
+    const en=game.clueMode==="en"||game.mode?.startsWith("For non");
+    const say=(ja,english)=>en?english:tr(ja,english);
+    html=card(turnHeader()+tag("mic",(en&&lang==="ja"?"日本語のみ / Japanese only":modeLabel(en?"en":"ja"))+" · "+levelName(levels.indexOf(game.difficulty)))+
+      `<div class="word">${esc(game.topic)}</div><p>${say("正解した人をタップ","Tap the correct guesser")}</p><div class="stack">${picks("correct")}</div>
+      <div class="actions">${button("flag",say("言語違反","Language slip"),"","flag")}${button("skip",say("パス","Pass"),"","skip")}</div>`);
+  }
+  paint([screen,game.round,game.stage,mine].join("-"),html);
+}
+function picks(kind){
+  return Object.entries(game.players).filter(([id])=>id!==uid).map(([id,p])=>
+    button(kind,`<span>${esc(p.name)}</span>`,"person","check",`data-player="${esc(id)}"`)).join("");
+}
+function confirmResult(kind,id){
+  const en=game.clueMode==="en";
+  const say=(ja,english)=>en?english:tr(ja,english);
+  const person=esc(game.players[id]?.name||"");
+  const summary=kind==="skip"?say("得点なしで次の人に交代します。","No points. The next player takes over."):
+    kind==="correct"?say(person+" さんとあなたに1点ずつ。",person+" and you get 1 point each."):
+    say(person+" さんだけに1点。",person+" gets 1 point. You get none.");
+  pendingAction={kind,id,round:game.round};
+  modal(kind==="skip"?say("パスする？","Pass this round?"):say("得点を確定する？","Confirm points?"),
+    "<p>"+summary+"</p>"+button("confirm",say("確定する","Confirm"),"primary","check")+button("cancel",say("選び直す","Go back"),"link"));
+}
 
-function watchRoom() {
-  if (unsubscribe) unsubscribe();
-
-  unsubscribe = onValue(roomRef(), snap => {
-    const data = snap.val();
-    if (!data) {
-      unsubscribe?.();
-      show("menu");
-      return error("ルームの期限が切れました / Room expired");
+function watchRoom(){
+  unsubscribe?.();
+  unsubscribe=onValue(roomRef(),snap=>{
+    game=snap.val();
+    if(!game?.players?.[uid]){
+      leave();
+      notice(tr("ルームが終了しました","Room closed"));
+      return;
     }
-
-    const players = data.players || {};
-    $("roomCode").textContent = room;
-    $("goalOut").textContent = data.goal;
-
-    $("players").innerHTML = Object.entries(players)
-      .map(([id, player]) => `<div>${id === uid ? "★ " : ""}${escapeHtml(player.name)}　${player.score || 0}点</div>`)
-      .join("");
-
-    $("start").classList.toggle("hidden", !host);
-    $("lobbyText").textContent = host ? "メンバーが揃ったら開始！" : "ホストが開始するのを待っています";
-
-    if (data.status === "lobby") show("lobby");
-    if (data.status === "setup") { advancingRound = null; renderSetup(data); }
-    if (data.status === "play") renderPlay(data);
-    if (data.status === "end") renderEnd(data);
+    host=game.hostId?game.hostId===uid:host;
+    sessionStorage.setItem("eigoRoom",room);
+    renderRoom();
+  },()=>{leave();notice(tr("再度参加してください","Please rejoin"));});
+}
+function leave(){
+  unsubscribe?.();
+  clearTimeout(roundTimer);
+  sessionStorage.removeItem("eigoRoom");
+  game=null;
+  host=false;
+  room="";
+  entry="";
+  screen="home";
+  render();
+}
+async function commit(change){
+  const expected=game;
+  const result=await runTransaction(roomRef(),data=>{
+    if(!data || data.status!==expected.status || data.round!==expected.round ||
+       data.stage!==expected.stage || !!data.judge!==!!expected.judge ||
+       data.session!==expected.session) return;
+    const allowed=data.status==="lobby"||data.status==="end"?host:speakerOf(data)===uid;
+    if(!allowed) return;
+    if(!change(data)) return;
+    data.lastActiveAt=serverTimestamp();
+    return data;
+  },{applyLocally:false});
+  if(!result.committed) notice(tr("現在の画面を確認してください","Please check the current turn"));
+}
+function draw(i){
+  const difficulty=levels[i];
+  return commit(data=>{
+    const keys=wordPairs[difficulty].map((_,n)=>difficultyIds[difficulty]+"-"+n).filter(key=>!data.used?.[key]);
+    if(!keys.length) return false;
+    const key=keys[Math.floor(Math.random()*keys.length)];
+    const pair=wordPairs[difficulty][Number(key.split("-")[1])].split("|");
+    data.speaker=speakerOf(data);
+    data.used={...data.used,[key]:true};
+    data.status="play";
+    data.difficulty=difficulty;
+    data.mode=data.clueMode==="ja"?"For Japanese：英語だけで説明":"For non-Japanese：日本語だけで説明 / Explain in Japanese only";
+    data.topic=pair[data.clueMode==="ja"?0:1];
+    data.topicKey=key;
+    delete data.stage;
+    return true;
   });
 }
-
-function renderSetup(data) {
-  show("setup");
-
-  const ids = Object.keys(data.players || {});
-  const speaker = ids[data.speakerIndex % ids.length];
-  const mine = speaker === uid;
-
-  $("setupTitle").textContent = mine
-    ? "出題カードを選ぼう / Choose your mode"
-    : (data.players[speaker]?.name || "出題者") + "が準備中… / is getting ready…";
-
-  ["jaMode", "enMode", "difficulty", "draw"].forEach(id => $(id).disabled = !mine);
-  $("draw").onclick = drawCard;
-}
-
-async function drawCard() {
-  const data = (await get(roomRef())).val();
-  const difficulty = $("difficulty").value;
-
-  const pairs = wordPairs[difficulty];
-  const difficultyId = difficultyIds[difficulty];
-  if (!pairs || !difficultyId) return error("難易度を選び直してください / Please choose a difficulty");
-  const available = pairs.map((_, index) => difficultyId + "-" + index).filter(key => !data.used?.[key]);
-  if (!available.length) return error("この難易度のお題をすべて使いました。別の難易度を選んでください / All words used. Choose another difficulty.");
-  const key = available[Math.floor(Math.random() * available.length)];
-  const index = Number(key.split("-")[1]);
-  const pair = pairs[index].split("|");
-  const ids = Object.keys(data.players);
-  const speaker = ids[data.speakerIndex % ids.length];
-
-  await saveChanges({
-    status: "play",
-    mode: mode === "ja" ? "For Japanese：英語だけで説明" : "For non-Japanese：日本語だけで説明 / Explain in Japanese only",
-    difficulty,
-    topic: mode === "ja" ? pair[0] : pair[1],
-    topicKey: key,
-    ["used/" + key]: true,
-    speaker,
-    answers: {},
-    judge: null
+function judge({kind,id,round}){
+  return commit(data=>{
+    if(data.judge || data.round!==round || data.status!=="play") return false;
+    const awards=kind==="skip"?[]:kind==="correct"?[uid,id]:[id];
+    for(const player of awards) data.players[player].score++;
+    data.judge={kind,awards,message:kind==="skip"?"Pass":awards.map(p=>data.players[p].name+" +1").join(" / "),at:serverTimestamp()};
+    return true;
   });
 }
-
-function renderPlay(data) {
-  show("play");
-
-  const mine = data.speaker === uid;
-  $("turn").textContent = mine ? "あなたが出題者！ / You are the clue-giver!" : (data.players?.[data.speaker]?.name || "出題者") + "が説明中 / is giving clues";
-  $("publicState").textContent = "出題者が説明中 / Giving clues　難易度 / Difficulty: " + data.difficulty;
-  $("roundInfo").textContent = "ROUND " + data.round + "　・　" + data.mode;
-  $("topic").textContent = mine ? data.topic : "お題は出題者だけに表示 / Only the clue-giver can see the word";
-
-  $("spokenHint").classList.toggle("hidden", !!data.judge);
-  $("spokenHint").textContent = mine ? "正解した人を選んでください / Choose who answered correctly" : "答えは声に出して伝えよう！ / Say your answer aloud!";
-  $("judgeArea").innerHTML = "";
-  $("answers").classList.toggle("hidden", !mine || !!data.judge);
-  $("next").classList.add("hidden");
-
-  const answers = data.answers || {};
-
-  if (mine && !data.judge) {
-    $("answers").innerHTML = Object.entries(data.players || {}).filter(([id]) => id !== uid).map(([id, player]) => `<button class="choice answerPick" data-id="${id}">${escapeHtml(player.name)} さんが正解！ / Correct answer</button>`).join("");
-
-    document.querySelectorAll(".answerPick").forEach(button => {
-      button.onclick = () => {
-        const player = data.players[button.dataset.id];
-        if (confirm(`「${player.name}」さんを正解にして、出題者とそれぞれに1点を渡しますか？\nAward 1 point each to ${player.name} and the clue-giver?`)) resolveRound("correct", button.dataset.id);
-      };
-    });
-
-    $("judgeArea").innerHTML = `
-      <button id="skip" class="alt">今回はパス／時間切れ / Skip</button>
-      <button id="language" style="background:#ffd45b">禁止言語を指摘された / Forbidden language spotted</button>
-    `;
-
-    $("skip").onclick = () => resolveRound("skip");
-    $("language").onclick = languagePenalty;
-  }
-
-  if (data.judge) {
-    $("spokenHint").classList.add("hidden");
-    $("judgeArea").textContent = data.judge.message + "　次へ進みます… / Moving on…";
-    if (mine && advancingRound !== data.round) {
-      advancingRound = data.round;
-      setTimeout(() => nextRound(data.round), 3000);
-    }
-  }
-
-  $("scoreboard").innerHTML = "<h3>スコア / Scores</h3>" +
-    Object.values(data.players || {})
-      .map(player => `<div>${escapeHtml(player.name)}：${player.score || 0}点</div>`)
-      .join("");
-}
-
-
-async function resolveRound(kind, playerId) {
-  const data = (await get(roomRef())).val();
-  if (!data || data.judge) return;
-
-  const players = data.players || {};
-  let message = "";
-
-  if (kind === "correct") {
-    players[playerId].score = (players[playerId].score || 0) + 1;
-    players[data.speaker].score = (players[data.speaker].score || 0) + 1;
-    message = "正解！" + players[playerId].name + "さんと出題者に1点！ / One point each to the answerer and clue-giver!";
-  } else {
-    message = "この問題は終了。得点なし / Round skipped. No points.";
-  }
-
-  await saveChanges({
-    players,
-    judge: { kind, message }
-  });
-}
-
-async function languagePenalty() {
-  const data = (await get(roomRef())).val();
-  const others = Object.entries(data.players).filter(([id]) => id !== data.speaker);
-
-  $("judgeArea").innerHTML = "<p>指摘した人を選択 / Choose who spotted it</p>" +
-    others.map(([id, player]) =>
-      `<button class="choice langPick" data-id="${id}">${escapeHtml(player.name)}に1点 / Award 1 point</button>`
-    ).join("");
-
-  document.querySelectorAll(".langPick").forEach(button => {
-    button.onclick = async () => {
-      const fresh = (await get(roomRef())).val();
-      if (!fresh || fresh.judge || !fresh.players?.[button.dataset.id]) return;
-      const players = fresh.players;
-      if (!confirm(`「${players[button.dataset.id].name}」さんに指摘の1点を渡しますか？ 出題者には点数は入りません。\nAward 1 point to ${players[button.dataset.id].name}?`)) return;
-
-      players[button.dataset.id].score = (players[button.dataset.id].score || 0) + 1;
-
-      await saveChanges({
-        players,
-        judge: {
-          kind: "language",
-          message: "言語違反！" + players[button.dataset.id].name + "さんに1点。出題者には入りません。 / One point to the player who spotted it."
+let offset=0;
+function scheduleAdvance(){
+  clearTimeout(roundTimer);
+  if(game.speaker!==uid)return;
+  const current=game;
+  const delay=current.judge.at?Math.max(0,current.judge.at+3000-Date.now()-offset):3000;
+  roundTimer=setTimeout(async()=>{
+    if(game!==current)return;
+    try{
+      await commit(data=>{
+        const players=Object.keys(data.players);
+        data.winner=players.find(id=>data.players[id].score>=data.goal)||null;
+        if(data.winner) data.status="end";
+        else{
+          data.speakerIndex=(data.speakerIndex+1)%players.length;
+          data.round++;
+          data.status="setup";
+          delete data.judge;
+          delete data.topic;
+          delete data.speaker;
         }
+        return true;
       });
-    };
-  });
+    }catch{
+      if(current===game)roundTimer=setTimeout(scheduleAdvance,2500);
+    }
+  },delay);
 }
-
-async function nextRound(expectedRound) {
-  const data = (await get(roomRef())).val();
-  if (!data || data.status !== "play" || !data.judge || data.speaker !== uid || data.round !== expectedRound) return;
-  const ids = Object.keys(data.players);
-  const nextIndex = (data.speakerIndex + 1) % ids.length;
-  const winner = Object.entries(data.players).find(([, player]) => player.score >= data.goal);
-
-  if (winner) {
-    await saveChanges({ status: "end", winner: winner[0] });
+async function join(){
+  const code=entry.normalize("NFKC").toUpperCase().replace(/[\s-]/g,"");
+  if(!/^(?:[A-Z0-9]{4}|[A-Z0-9]{8})$/.test(code))return notice(tr("パスワードを確認してください","Check the room code"));
+  room=code;
+  const data=(await get(roomRef())).val();
+  if(!data)return notice(tr("ルームが見つかりません","Room not found"));
+  if(data.departed?.[uid])return notice(tr("再戦の待機室が開いたら参加できます","Wait for the next lobby"));
+  if(!data.players?.[uid]){
+    if(data.status!=="lobby")return notice(tr("すでに開始しています","Game already started"));
+    if(Object.values(data.players).some(p=>p.name===nick))return notice(tr("同じ名前がいます。戻って名前を変更してください","Go back and choose another name"));
+    await update(roomRef(),{["players/"+uid]:{name:nick,score:0},lastActiveAt:serverTimestamp()});
+  }
+  host=data.hostId===uid;
+  history.replaceState(null,"",location.pathname+location.search);
+  watchRoom();
+}
+async function action(id,player){
+  if(id==="cancel"){sheet.close();pendingAction=null;return;}
+  if(id==="help")return help();
+  if(id==="locale"){
+    lang=tr("en","ja");
+    localStorage.setItem("eigoLang",lang);
+    render();
     return;
   }
-
-  await saveChanges({
-    status: "setup",
-    speakerIndex: nextIndex,
-    round: (data.round || 1) + 1,
-    judge: null,
-    answers: {},
-    topic: null
+  if(id==="scores")return modal(tr("得点","Scores"),scores()+button("cancel",tr("戻る","Back")));
+  if(id==="copy"||id==="share"){
+    const value=id==="copy"?room:location.href.split("#")[0]+"#"+room;
+    try{
+      await navigator.clipboard.writeText(value);
+      notice(tr("コピーしました","Copied!"));
+    }catch{modal(tr("コピーしてください","Copy this"),`<input readonly value="${esc(value)}">`);sheet.querySelector("input").select();}
+    return;
+  }
+  if(id==="leave"){
+    if(!host){
+      await runTransaction(roomRef(),data=>{
+        if(!data?.players?.[uid] || !["end","lobby"].includes(data.status))return;
+        if(data.status==="end"){
+          data.departed={...data.departed,[uid]:true};
+        }else{
+          delete data.players[uid];
+        }
+        data.lastActiveAt=serverTimestamp();
+        return data;
+      },{applyLocally:false}).then(result=>{if(result.committed)leave();});
+      return;
+    }
+    if(host)return modal(tr("ルームを離れる？","Leave this room?"),"<p>"+tr("この部屋で再戦するには、ホストが必要です。","You need the host for a rematch.")+"</p>"+button("exit",tr("ホームに戻る","Back home"))+button("cancel",tr("キャンセル","Cancel"),"link"));
+    return leave();
+  }
+  if(id==="exit")return leave();
+  if(["home","menu","join","create"].includes(id)){
+    screen=id;
+    if(id==="menu"){entry="";history.replaceState(null,"",location.pathname+location.search);}
+    render();
+    return;
+  }
+  if(id==="go"){
+    nick=nick.trim();
+    if(!nick){$("name").focus();return notice(tr("名前を入力してください","Enter your nickname"));}
+    localStorage.setItem("eigoNick",nick);
+    if(!entry){screen="menu";return render();}
+    screen="join";render();id="enter";
+  }
+  if(id==="plus"||id==="minus"){
+    goal=Math.max(1,Math.min(Number.MAX_SAFE_INTEGER,(Number.parseInt(goal)||0)+(id==="plus"?1:-1)));
+    $("goal").value=goal;
+    return;
+  }
+  if(!uid||!connected)return notice(tr("接続中です。少し待ってもう一度お試しください","Connecting. Please try again shortly."));
+  if(id==="make"){
+    goal=Number(goal);
+    if(!Number.isSafeInteger(goal)||goal<1){$("goal").focus();return notice(tr("1以上の整数を入力してください","Enter a positive whole number"));}
+    room=roomCode();
+    const result=await runTransaction(roomRef(),data=>data?undefined:{
+      hostId:uid,status:"lobby",goal,players:{[uid]:{name:nick,score:0}},round:0,session:1,lastActiveAt:serverTimestamp()
+    },{applyLocally:false});
+    if(!result.committed)return notice(tr("もう一度作成してください","Try again"));
+    host=true;
+    watchRoom();
+    return;
+  }
+  if(id==="enter")return join();
+  if(id==="start")return commit(data=>{
+    if(Object.keys(data.players).length<2)return false;
+    return Object.assign(data,{status:"setup",round:1,speakerIndex:0});
+  });
+  if(["ja","en","modes"].includes(id))return commit(data=>{
+    data.stage=id==="modes"?null:"level";
+    data.clueMode=id==="modes"?null:id;
+    return true;
+  });
+  if(/^level[0-3]$/.test(id))return draw(Number(id.slice(-1)));
+  if(id==="flag")return modal(game.clueMode==="en"?"Who spotted it?":tr("指摘したのは？","Who spotted it?"),picks("language"));
+  if(["language","correct","skip"].includes(id))return confirmResult(id,player);
+  if(id==="confirm"&&pendingAction){
+    const choice=pendingAction;
+    pendingAction=null;
+    sheet.close();
+    return judge(choice);
+  }
+  if(id==="replay")return commit(data=>{
+    for(const id of Object.keys(data.departed||{}))delete data.players[id];
+    delete data.departed;
+    for(const p of Object.values(data.players))p.score=0;
+    return Object.assign(data,{status:"lobby",round:0,session:(data.session||0)+1,speakerIndex:0,judge:null,winner:null,speaker:null,topic:null});
   });
 }
-
-function renderEnd(data) {
-  show("end");
-  $("replay").classList.toggle("hidden", !host);
-  const winners = Object.values(data.players || {}).filter(player => Number(player.score) >= Number(data.goal));
-  const names = winners.map(player => player.name).join(" ＆ ");
-  $("winner").textContent = "🎉 優勝 / Winner" + (winners.length > 1 ? "s" : "") + " 🎉\n" + (names || data.players[data.winner]?.name || "プレイヤー") + "！";
-
-  $("finalScores").innerHTML = Object.values(data.players)
-    .sort((a, b) => b.score - a.score)
-    .map(player => `<p>${escapeHtml(player.name)}：${player.score}点</p>`)
-    .join("");
+async function run(id,player){
+  if(busy)return;
+  busy=true;
+  const timer=setTimeout(()=>notice(tr("通信中…","Connecting…")),750);
+  try{await action(id,player);}
+  catch(e){console.error(e.code);notice(tr("操作できませんでした。接続やルームを確認してください","Check your connection and room, then retry."));}
+  finally{clearTimeout(timer);busy=false;}
 }
-$("replay").onclick = async () => {
-  const data = (await get(roomRef())).val();
-  if (!host || !data || data.status !== "end") return;
-  const players = data.players || {};
-  Object.keys(players).forEach(id => players[id].score = 0);
-  await saveChanges({status:"lobby", players, speakerIndex:0, round:0, judge:null, topic:null, winner:null, answers:null});
-};
-
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-action]");
+  if(b)run(b.dataset.action,b.dataset.player);
+});
+document.addEventListener("submit",e=>{e.preventDefault();run(e.target.dataset.submit);});
+document.addEventListener("input",e=>{
+  if(e.target.id==="name")nick=e.target.value;
+  if(e.target.id==="roomInput")entry=e.target.value;
+  if(e.target.id==="goal")goal=e.target.value.normalize("NFKC");
+});
+sheet.addEventListener("cancel",()=>pendingAction=null);
+render();
+onValue(ref(db,".info/serverTimeOffset"),s=>offset=s.val()||0);
+onValue(ref(db,".info/connected"),s=>{
+  connected=s.val()===true;
+  $("network").textContent=!connected&&game?tr("再接続中…","Reconnecting…"):"";
+});
+async function connect(){
+  await auth.authStateReady();
+  const user=auth.currentUser || (await signInAnonymously(auth)).user;
+  uid=user.uid;
+  const saved=sessionStorage.getItem("eigoRoom");
+  if(saved&&!entry&&screen==="home"){
+    const data=(await get(ref(db,"rooms/"+saved))).val();
+    if(data?.players?.[uid]&&!data.departed?.[uid]&&screen==="home"){
+      room=saved;
+      watchRoom();
+    }
+  }
+}
+connect().catch(()=>notice(tr("接続できません。ページを再読み込みしてください","Connection failed. Please reload.")));
 </script>
 </body>
 </html>

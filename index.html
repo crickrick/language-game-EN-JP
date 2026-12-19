@@ -111,7 +111,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, set, get, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, set, get, update, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyAegX7MMVWdlYU6F8DuFslr4weRqpz9mX8",
@@ -549,11 +549,16 @@ const difficultyIds = {"簡単":"easy","普通":"normal","難しい":"hard","地
 
 function show(id) {
   document.querySelectorAll(".screen").forEach(x => x.classList.toggle("active", x.id === id));
+  error("");
   scrollTo(0, 0);
 }
 
 function roomRef() {
   return ref(db, "rooms/" + room);
+}
+
+function saveChanges(changes) {
+  return update(roomRef(), { ...changes, lastActiveAt: serverTimestamp() });
 }
 
 function error(text) {
@@ -591,6 +596,7 @@ $("make").onclick = async () => {
   host = true;
 
   await set(roomRef(), {
+    lastActiveAt: serverTimestamp(),
     status: "lobby",
     goal: Math.max(1, Number($("goal").value) || 5),
     players: { [uid]: { name, score: 0 } },
@@ -606,12 +612,13 @@ $("enter").onclick = async () => {
   if (!uid) return error("接続中です");
 
   room = $("roomInput").value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{4,8}$/.test(room)) return error("パスワードを確認してください");
   const data = (await get(roomRef())).val();
 
   if (!data) return error("ルームが見つかりません");
   if (data.status !== "lobby") return error("このゲームはすでに始まっています");
 
-  await update(ref(db, "rooms/" + room + "/players/" + uid), { name, score: 0 });
+  await saveChanges({ ["players/" + uid]: { name, score: 0 } });
   host = false;
   watchRoom();
   show("lobby");
@@ -620,7 +627,7 @@ $("enter").onclick = async () => {
 $("start").onclick = async () => {
   const data = (await get(roomRef())).val();
   if (Object.keys(data.players || {}).length < 2) return error("2人以上で開始してください");
-  await update(roomRef(), { status: "setup", round: 1, speakerIndex: 0 });
+  await saveChanges({ status: "setup", round: 1, speakerIndex: 0 });
 };
 
 $("jaMode").onclick = () => setMode("ja");
@@ -628,16 +635,23 @@ $("enMode").onclick = () => setMode("en");
 
 function setMode(value) {
   mode = value;
+  saveChanges({}).catch(() => error("通信を確認してください"));
   $("jaMode").classList.toggle("selected", value === "ja");
   $("enMode").classList.toggle("selected", value === "en");
 }
+
+$("difficulty").onchange = () => saveChanges({}).catch(() => error("通信を確認してください"));
 
 function watchRoom() {
   if (unsubscribe) unsubscribe();
 
   unsubscribe = onValue(roomRef(), snap => {
     const data = snap.val();
-    if (!data) return;
+    if (!data) {
+      unsubscribe?.();
+      show("menu");
+      return error("ルームの期限が切れました / Room expired");
+    }
 
     const players = data.players || {};
     $("roomCode").textContent = room;
@@ -687,18 +701,17 @@ async function drawCard() {
   const ids = Object.keys(data.players);
   const speaker = ids[data.speakerIndex % ids.length];
 
-  await update(roomRef(), {
+  await saveChanges({
     status: "play",
     mode: mode === "ja" ? "For Japanese：英語だけで説明" : "For non-Japanese：日本語だけで説明 / Explain in Japanese only",
     difficulty,
     topic: mode === "ja" ? pair[0] : pair[1],
     topicKey: key,
+    ["used/" + key]: true,
     speaker,
     answers: {},
     judge: null
   });
-
-  await set(ref(db, "rooms/" + room + "/used/" + key), true);
 }
 
 function renderPlay(data) {
@@ -768,7 +781,7 @@ async function resolveRound(kind, playerId) {
     message = "この問題は終了。得点なし / Round skipped. No points.";
   }
 
-  await update(roomRef(), {
+  await saveChanges({
     players,
     judge: { kind, message }
   });
@@ -792,7 +805,7 @@ async function languagePenalty() {
 
       players[button.dataset.id].score = (players[button.dataset.id].score || 0) + 1;
 
-      await update(roomRef(), {
+      await saveChanges({
         players,
         judge: {
           kind: "language",
@@ -811,11 +824,11 @@ async function nextRound(expectedRound) {
   const winner = Object.entries(data.players).find(([, player]) => player.score >= data.goal);
 
   if (winner) {
-    await update(roomRef(), { status: "end", winner: winner[0] });
+    await saveChanges({ status: "end", winner: winner[0] });
     return;
   }
 
-  await update(roomRef(), {
+  await saveChanges({
     status: "setup",
     speakerIndex: nextIndex,
     round: (data.round || 1) + 1,
@@ -842,7 +855,7 @@ $("replay").onclick = async () => {
   if (!host || !data || data.status !== "end") return;
   const players = data.players || {};
   Object.keys(players).forEach(id => players[id].score = 0);
-  await update(roomRef(), {status:"lobby", players, speakerIndex:0, round:0, judge:null, topic:null, winner:null, answers:null});
+  await saveChanges({status:"lobby", players, speakerIndex:0, round:0, judge:null, topic:null, winner:null, answers:null});
 };
 
 </script>

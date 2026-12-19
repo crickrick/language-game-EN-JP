@@ -199,6 +199,26 @@ body[data-screen=end]{background:var(--red);isolation:isolate}
 }
 
 body:has(.roll:not([hidden])) header{opacity:0;pointer-events:none}
+
+.live-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;max-height:clamp(112px,22svh,205px);overflow:auto;overscroll-behavior:contain}
+.live-score{display:flex;align-items:center;gap:6px;padding:7px 10px;background:#ece7d4;border-radius:12px;min-width:0}
+.live-score.mine{background:var(--blue);color:white}
+.live-score .name{min-width:0;flex:1;overflow-wrap:anywhere;font-size:14px;font-weight:900;line-height:1.25}
+.live-score small{display:block;font-size:11px}
+.live-score b{font-size:21px;line-height:1.1;font-weight:1000}
+.reach-tag{background:var(--yellow);color:var(--ink);padding:1px 5px;display:block;width:fit-content;border-radius:5px;font-size:11px;font-weight:900;margin-top:3px}
+.reach-call{position:relative;isolation:isolate;display:grid;justify-items:center;width:100%;padding:9px 12px 11px;background:var(--blue);color:white;border-radius:15px;overflow:hidden;animation:reach-pop .45s ease-out both}
+.reach-call:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 10deg,#ffffff19 0deg 6deg,transparent 6deg 18deg);mask-image:linear-gradient(90deg,black,transparent 48%,black)}
+.reach-call strong{font:400 clamp(27px,8vw,40px)/1.35 var(--heavy);color:var(--yellow);text-shadow:2px 3px var(--ink);transform:rotate(-4deg)}
+.reach-call span{font-size:17px;font-weight:900;overflow-wrap:anywhere;max-width:100%}
+.reach-call:lang(en) strong{font:1000 clamp(21px,6vw,30px)/1.4 "DM Sans",sans-serif}
+@keyframes reach-pop{0%{opacity:0;transform:scale(.84)}58%{opacity:1;transform:scale(1.04)}100%{transform:scale(1)}}
+@media(max-width:740px){
+  [data-screen=play] main{padding-top:12px}
+  [data-screen=play] .card,[data-screen=result] .card{gap:10px}
+  [data-screen=wait] .wait-info{min-height:126px}
+  .live-score{padding:7px 8px}
+}
 </style>
 </head>
 <body>
@@ -791,10 +811,33 @@ function speakerOf(data){
   const ids=Object.keys(data.players);
   return data.status==="setup" ? ids[data.speakerIndex%ids.length] : data.speaker;
 }
+function onReach(player){
+  return player.score>0 && player.score===game.goal-1;
+}
+function reachTag(player){
+  return onReach(player)?`<span class="reach-tag">${tr("リーチ","1 to win")}</span>`:"";
+}
+function liveScores(){
+  const list=Object.entries(game.players).sort(([a],[b])=>Number(b===uid)-Number(a===uid));
+  const rows=list.map(([id,p])=>`<div class="live-score${id===uid?" mine":""}">
+    <span class="name">${id===uid?"<small>"+tr("自分","You")+"</small>":""}${esc(p.name)}${reachTag(p)}</span>
+    <b>${p.score}</b></div>`);
+  return `<div role="group" aria-label="${tr("全員の得点","Player scores")}" class="live-scores">${rows.join("")}</div>`;
+}
+function reachAnnouncement(judge){
+  if(!Array.isArray(judge.awards)||Object.values(game.players).some(p=>p.score>=game.goal))return "";
+  const names=judge.awards.map(id=>game.players[id]).filter(onReach).map(p=>esc(p.name));
+  if(!names.length)return "";
+  const elapsed=3000-remaining(game);
+  return `<div class="reach-call" role="status" style="animation-delay:-${elapsed}ms">
+    <strong>${tr("リーチ！","ONE TO WIN!")}</strong>
+    <span>${names.join(" ＆ ")}${tr("　あと1点！","")}</span>
+  </div>`;
+}
 function scores(){
   const list=Object.entries(game.players).sort((a,b)=>b[1].score-a[1].score);
   return '<div style="width:100%;text-align:left">'+list.map(([id,p],i)=>
-    `<div class="score"><span class="avatar">${screen==="end"&&p.score>=game.goal?icon("trophy"):esc(Array.from(p.name)[0])}</span><span>${esc(p.name)} ${id===uid?"<small>"+tr("自分","You")+"</small>":""}</span><b>${p.score}</b></div>`).join("")+"</div>";
+    `<div class="score"><span class="avatar">${screen==="end"&&p.score>=game.goal?icon("trophy"):esc(Array.from(p.name)[0])}</span><span>${esc(p.name)} ${id===uid?"<small>"+tr("自分","You")+"</small>":""}</span>${screen==="end"?"":reachTag(p)}<b>${p.score}</b></div>`).join("")+"</div>";
 }
 function choose(id,badge,title,example){
   return button(id,`<span class="badge">${badge}</span><span><strong>${title}</strong><span class="sub">${example}</span></span>`,"option","arrow");
@@ -955,6 +998,7 @@ function renderRoom(){
     const labels={correct:tr("正解！","Correct!"),language:tr("ナイス指摘！","Good catch!"),skip:tr("パス","Pass")};
     html=card(tag("chat","ROUND "+game.round)+heading(labels[j.kind])+
       `<div class="big">${esc(game.topic)}</div><p>${j.awards?j.awards.map(id=>esc(game.players[id].name)+" +1").join("　"):j.kind==="skip"?tr("得点なし","No points"):esc(j.message)}</p>`+
+      reachAnnouncement(j)+
       `<div class="countdown" aria-hidden="true"><span style="animation-delay:-${3000-remaining(game)}ms"></span></div>`+
       (mine?button("advance",game.clueMode==="en"?"Next":tr("次へ","Next"),"primary","arrow"):"")+scores(),"center");
     scheduleAdvance();
@@ -964,7 +1008,7 @@ function renderRoom(){
     const hint=playing?tr("が説明中"," is giving clues"):game.stage==="level"?tr("が難易度を選択中"," is choosing difficulty"):tr("が言語を選択中"," is choosing a language");
     const details=playing?tag("mic",modeLabel(game.clueMode||(game.mode?.startsWith("For Japanese")?"ja":"en"))+" · "+levelName(levels.indexOf(game.difficulty)))+
       `<p>${tr("好きな言語で、声に出して答えよう！","Guess out loud in any language!")}</p>`:tag("chat",tr("あなたは回答者","You're guessing"));
-    html=card(turnHeader()+mini+`<div class="wait-info" aria-live="polite">${heading(who+hint)}${details}</div>`);
+    html=card(turnHeader()+mini+`<div class="wait-info" aria-live="polite">${heading(who+hint)}${details}${liveScores()}</div>`);
   }else if(screen==="setup"){
     const level=game.stage==="level";
     if(level) mode=game.clueMode;
@@ -982,7 +1026,7 @@ function renderRoom(){
     const en=game.clueMode==="en"||game.mode?.startsWith("For non");
     const say=(ja,english)=>en?english:tr(ja,english);
     html=card(turnHeader()+tag("mic",(en&&lang==="ja"?"日本語のみ / Japanese only":modeLabel(en?"en":"ja"))+" · "+levelName(levels.indexOf(game.difficulty)))+
-      `<div class="word">${esc(game.topic)}</div><p>${say("正解した人をタップ","Tap the correct guesser")}</p><div class="stack">${picks("correct")}</div>
+      `<div class="word">${esc(game.topic)}</div>${liveScores()}<p>${say("正解した人をタップ","Tap the correct guesser")}</p><div class="stack">${picks("correct")}</div>
       <div class="actions">${button("flag",en?"I spoke English!":tr("日本語を喋ってしまった！","I spoke Japanese!"),"","flag")}${button("reselect",say("難易度を選び直す","Choose difficulty again"),"","retry")}</div>`);
   }
   paint([screen,game.round,game.stage,mine].join("-"),html);

@@ -1,0 +1,64 @@
+name: Expire inactive rooms
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/expire-rooms.yml']
+permissions: {}
+concurrency: expire-rooms
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Remove only rooms past their server-enforced expiry
+        run: |
+          python3 - <<'PY'
+          import json, time, urllib.request, urllib.parse, urllib.error, re, sys
+          db = "https://only-eigo----en-with-jp-default-rtdb.firebaseio.com/"
+          key = "AIzaSyAegX7MMVWdlYU6F8DuFslr4weRqpz9mX8"
+          def request(url, body=None, method=None):
+              req = urllib.request.Request(url, data=None if body is None else json.dumps(body).encode(),
+                  method=method, headers={"Content-Type":"application/json"})
+              with urllib.request.urlopen(req, timeout=20) as res:
+                  return json.load(res)
+          def account(action, payload):
+              return request("https://identitytoolkit.googleapis.com/v1/accounts:"+action+"?key="+key,payload)
+          def clean(token):
+              def read(path, **query):
+                  return request(db+path+".json?"+urllib.parse.urlencode(dict(query,auth=token))) or {}
+              def erase(patch):
+                  if patch:
+                      request(db+".json?auth="+urllib.parse.quote(token,safe=""),patch,"PATCH")
+              now=int(time.time()*1000)
+              if now >= 1797840000000:
+                  patch={}
+                  for code in read("retired"):
+                      if re.fullmatch("[A-Z0-9]{4,8}",code):
+                          patch["rooms/"+code]=patch["retired/"+code]=None
+                  erase(patch)
+                  print("Legacy rooms removed:",len(patch)//2)
+              total=0
+              for _ in range(5):
+                  pending=read("expiry",orderBy='"$value"',endAt=now-86460000,limitToFirst=50)
+                  patch={}
+                  for uid in pending:
+                      if not re.fullmatch("[a-f0-9]{32}",uid): continue
+                      code=read("expired/"+uid)
+                      if isinstance(code,str) and re.fullmatch("[A-Z0-9]{8}",code):
+                          patch["rooms/"+code]=patch["expiry/"+uid]=patch["expired/"+uid]=None
+                  erase(patch)
+                  total+=len(patch)//3
+                  if len(pending)<50: break
+              print("Expired rooms removed:",total)
+          try:
+              token=account("signUp",{"returnSecureToken":True})["idToken"]
+              try:
+                  clean(token)
+              finally:
+                  account("delete",{"idToken":token})
+          except Exception as e:
+              sys.exit("Cleanup failed: "+type(e).__name__+" "+str(getattr(e,"code","")))
+          PY

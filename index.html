@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RWRMxtC9dT6zmFeZ7sd25hjJnRw3EGh8qMAwplOs2+Y=' https://www.gstatic.com/firebasejs/10.12.2/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fa401c">
 <title>えいごだーけ！ | EIGO-DAKE</title>
@@ -229,8 +231,8 @@ body:has(.roll:not([hidden])) header{opacity:0;pointer-events:none}
 <script type="module">
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, runTransaction, get, update, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, query, orderByValue, endAt, limitToFirst, increment, get, update, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyAegX7MMVWdlYU6F8DuFslr4weRqpz9mX8",
@@ -243,7 +245,7 @@ const app = initializeApp({
 });
 
 const db = getDatabase(app);
-const auth = getAuth(app);
+const auth = initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]});
 const $ = id => document.getElementById(id);
 
 let uid = "";
@@ -717,7 +719,9 @@ const invite=location.hash.slice(1).toUpperCase();
 let entry=/^[A-Z2-9]{8}$/.test(invite)?invite:"";
 let screen="home", game=null, busy=false, messageTimer, roundTimer;
 let goal=5, connected=false, viewKey="";
-let nick=localStorage.getItem("eigoNick") || "";
+localStorage.removeItem("eigoNick");
+let nick="";
+if(invite)history.replaceState(null,"",location.pathname+location.search);
 let pendingAction=null;
 function notice(message){
   clearTimeout(messageTimer);
@@ -787,7 +791,7 @@ function render(){
     paint(screen,`<section class="home"><div class="poster"><h1 tabindex="-1" class="logo" aria-label="えいごだーけ">えいご<span>だーけ</span></h1>${art}</div>
       <form class="intro" data-submit="go"><h2>${tr("ことばをヒントに、<br>お題を当てよう！","Give a clue.<br>Guess the word!")}</h2>
       <p>${tr("英語か日本語で説明。答えは声に出して！","Give clues in English or Japanese. Guess out loud!")}</p>
-      <input id="name" aria-label="${tr("ニックネーム","Nickname")}" maxlength="16" autocomplete="nickname" placeholder="${tr("ニックネーム","Nickname")}" value="${esc(nick)}" enterkeyhint="go">
+      <small>${tr("本名は使わず、ニックネームで参加してね","Use a nickname, not your real name.")}</small><input id="name" aria-label="${tr("ニックネーム","Nickname")}" maxlength="16" autocomplete="off" placeholder="${tr("ニックネーム","Nickname")}" value="${esc(nick)}" enterkeyhint="go">
       <button class="primary">${entry?tr("招待に参加","Join room"):tr("はじめる","Let's play")}${arrow}</button></form></section>`);
   }else if(screen==="menu"){
     paint(screen,card(heading(tr("ルームを選ぼう","Choose a room"),"home")+mini+
@@ -821,7 +825,7 @@ function liveScores(){
   const list=Object.entries(game.players).sort(([a],[b])=>Number(b===uid)-Number(a===uid));
   const rows=list.map(([id,p])=>`<div class="live-score${id===uid?" mine":""}">
     <span class="name">${id===uid?"<small>"+tr("自分","You")+"</small>":""}${esc(p.name)}${reachTag(p)}</span>
-    <b>${p.score}</b></div>`);
+    <b>${esc(p.score)}</b></div>`);
   return `<div role="group" aria-label="${tr("全員の得点","Player scores")}" class="live-scores">${rows.join("")}</div>`;
 }
 function reachAnnouncement(judge){
@@ -837,7 +841,7 @@ function reachAnnouncement(judge){
 function scores(){
   const list=Object.entries(game.players).sort((a,b)=>b[1].score-a[1].score);
   return '<div style="width:100%;text-align:left">'+list.map(([id,p],i)=>
-    `<div class="score"><span class="avatar">${screen==="end"&&p.score>=game.goal?icon("trophy"):esc(Array.from(p.name)[0])}</span><span>${esc(p.name)} ${id===uid?"<small>"+tr("自分","You")+"</small>":""}</span>${screen==="end"?"":reachTag(p)}<b>${p.score}</b></div>`).join("")+"</div>";
+    `<div class="score"><span class="avatar">${screen==="end"&&p.score>=game.goal?icon("trophy"):esc(Array.from(p.name)[0])}</span><span>${esc(p.name)} ${id===uid?"<small>"+tr("自分","You")+"</small>":""}</span>${screen==="end"?"":reachTag(p)}<b>${esc(p.score)}</b></div>`).join("")+"</div>";
 }
 function choose(id,badge,title,example){
   return button(id,`<span class="badge">${badge}</span><span><strong>${title}</strong><span class="sub">${example}</span></span>`,"option","arrow");
@@ -846,7 +850,7 @@ function modeLabel(m){
   return m==="ja"?tr("英語だけで説明","English clues only"):tr("日本語だけで説明","Japanese clues only");
 }
 function turnHeader(){
-  return `<div class="between">${tag("trophy",tr(game.goal+"点先取","Goal "+game.goal))}${button("scores","R"+game.round+" · "+tr("得点","Scores"),"link","users")}</div>`;
+  return `<div class="between">${tag("trophy",tr(esc(game.goal)+"点先取","Goal "+esc(game.goal)))}${button("scores","R"+esc(game.round)+" · "+tr("得点","Scores"),"link","users")}</div>`;
 }
 function languageChoice(id,audience,title,example){
   return button(id,`<span class="audience">${audience}</span>
@@ -986,7 +990,7 @@ function renderRoom(){
   if(screen==="lobby"){
     html=card(heading(tr("待機室","Lobby"))+
       (host?`<div class="stack"><p class="small">${tr("パスワードをタップしてコピー","Tap to copy the room code")}</p>${button("copy",room,"code","copy")}${button("share",tr("招待リンクをコピー","Copy invite link"),"link","copy")}</div>`:tag("chat",room))+
-      `<div class="between">${tag("users",tr(count+"人",count+" players"))}${tag("trophy",tr(game.goal+"点先取","Goal "+game.goal))}</div>`+
+      `<div class="between">${tag("users",tr(count+"人",count+" players"))}${tag("trophy",tr(esc(game.goal)+"点先取","Goal "+esc(game.goal)))}</div>`+
       scores()+(host?button("start",count<2?tr("あと1人で開始","Waiting for one more"):tr("ゲーム開始","Start game"),"primary","arrow",count<2?"disabled":""):
       `<p class="small">${tr("ホストが開始するのを待っています…","Waiting for the host to start…")}</p>`+button("leave",tr("退出する","Leave room"),"link")));
   }else if(screen==="end"){
@@ -996,7 +1000,7 @@ function renderRoom(){
     screen="result";
     const j=game.judge;
     const labels={correct:tr("正解！","Correct!"),language:tr("ナイス指摘！","Good catch!"),skip:tr("パス","Pass")};
-    html=card(tag("chat","ROUND "+game.round)+heading(labels[j.kind])+
+    html=card(tag("chat","ROUND "+esc(game.round))+heading(labels[j.kind])+
       `<div class="big">${esc(game.topic)}</div><p>${j.awards?j.awards.map(id=>esc(game.players[id].name)+" +1").join("　"):j.kind==="skip"?tr("得点なし","No points"):esc(j.message)}</p>`+
       reachAnnouncement(j)+
       `<div class="countdown" aria-hidden="true"><span style="animation-delay:-${3000-remaining(game)}ms"></span></div>`+
@@ -1050,20 +1054,26 @@ function watchRoom(){
   unsubscribe?.();
   unsubscribe=onValue(roomRef(),snap=>{
     game=snap.val();
-    if(!game?.players?.[uid]){
+    if(!game?.players?.[uid]||game.departed?.[uid]){
       leave();
       notice(tr("ルームが終了しました","Room closed"));
       return;
     }
     host=game.hostId?game.hostId===uid:host;
     sessionStorage.setItem("eigoRoom",room);
+    clearTimeout(expiryTimer);
+    expiryTimer=setTimeout(()=>{leave();cleanExpired().catch(()=>{});},Math.max(0,game.lastActiveAt+DAY-Date.now()-offset));
     renderRoom();
   },()=>{leave();notice(tr("再度参加してください","Please rejoin"));});
 }
 function leave(){
+  clearTimeout(expiryTimer);
   unsubscribe?.();
   clearTimeout(roundTimer);
   sessionStorage.removeItem("eigoRoom");
+  nick="";
+  pendingAction=null;
+  sheet.close();
   game=null;
   host=false;
   room="";
@@ -1071,19 +1081,50 @@ function leave(){
   screen="home";
   render();
 }
+const DAY=86400000;
+let expiryTimer,cleanupId;
+async function cleanExpired(){
+  // Pre-migration rooms have been frozen since the privacy upgrade.
+  if(Date.now()+offset>=1797840000000){
+    const retired=await get(ref(db,"retired"));
+    const patch={};
+    retired.forEach(item=>{
+      if(/^[A-Z0-9]{4,8}$/.test(item.key)){
+        patch["rooms/"+item.key]=null;
+        patch["retired/"+item.key]=null;
+      }
+    });
+    if(Object.keys(patch).length)await update(ref(db),patch);
+  }
+  // Only expired codes and timestamps. The server checks the room again before deleting.
+  const cutoff=Date.now()+offset-DAY-60000;
+  const old=await get(query(ref(db,"expiry"),orderByValue(),endAt(cutoff),limitToFirst(20)));
+  const changes={},ids=[];
+  old.forEach(item=>ids.push(item.key));
+  await Promise.all(ids.map(async id=>{
+    const code=await get(ref(db,"expired/"+id)).then(s=>s.val(),()=>null);
+    if(code&&/^[A-Z0-9]{8}$/.test(code)){
+      changes["rooms/"+code]=null;
+      changes["expiry/"+id]=null;
+      changes["expired/"+id]=null;
+    }
+  }));
+  if(Object.keys(changes).length)await update(ref(db),changes);
+}
+function writeRoom(fields){
+  const patch={["expiry/"+cleanupId]:serverTimestamp()};
+  for(const [key,value] of Object.entries({...fields,lastActiveAt:serverTimestamp()}))
+    patch["rooms/"+room+"/"+key]=value;
+  return update(ref(db),patch);
+}
 async function commit(change){
-  const expected=game;
-  const result=await runTransaction(roomRef(),data=>{
-    if(!data || data.status!==expected.status || data.round!==expected.round ||
-       data.topicKey!==expected.topicKey || data.stage!==expected.stage || !!data.judge!==!!expected.judge ||
-       data.session!==expected.session) return;
-    const allowed=data.status==="lobby"||data.status==="end"?host:speakerOf(data)===uid;
-    if(!allowed) return;
-    if(!change(data)) return;
-    data.lastActiveAt=serverTimestamp();
-    return data;
-  },{applyLocally:false});
-  if(!result.committed) notice(tr("現在の画面を確認してください","Please check the current turn"));
+  const data=JSON.parse(JSON.stringify(game));
+  if(!(data.status==="lobby"||data.status==="end"?host:speakerOf(data)===uid))return;
+  if(!change(data))return;
+  if(data.status==="setup")data.speaker=speakerOf(data);
+  data.revision=(game.revision||0)+1;
+  data.lastActiveAt=serverTimestamp();
+  await update(ref(db),{["rooms/"+room]:data,["expiry/"+cleanupId]:serverTimestamp()});
 }
 function draw(i){
   const difficulty=levels[i];
@@ -1108,7 +1149,7 @@ function judge({kind,id,round}){
     if(data.judge || data.round!==round || data.status!=="play") return false;
     const awards=kind==="correct"?[uid,id]:[id];
     for(const player of awards) data.players[player].score++;
-    data.judge={kind,awards,message:awards.map(p=>data.players[p].name+" +1").join(" / "),at:serverTimestamp()};
+    data.judge={kind,awards,at:serverTimestamp()};
     return true;
   });
 }
@@ -1156,13 +1197,20 @@ async function join(){
   const code=entry.normalize("NFKC").toUpperCase().replace(/[\s-]/g,"");
   if(!/^(?:[A-Z0-9]{4}|[A-Z0-9]{8})$/.test(code))return notice(tr("パスワードを確認してください","Check the room code"));
   room=code;
-  const data=(await get(roomRef())).val();
-  if(!data)return notice(tr("ルームが見つかりません","Room not found"));
-  if(data.departed?.[uid])return notice(tr("再戦の待機室が開いたら参加できます","Wait for the next lobby"));
-  if(!data.players?.[uid]){
-    if(data.status!=="lobby")return notice(tr("すでに開始しています","Game already started"));
-    if(Object.values(data.players).some(p=>p.name===nick))return notice(tr("同じ名前がいます。戻って名前を変更してください","Go back and choose another name"));
-    await update(roomRef(),{["players/"+uid]:{name:nick,score:0},lastActiveAt:serverTimestamp()});
+  cleanupId=await get(ref(db,"rooms/"+room+"/cleanupId")).then(s=>s.val(),()=>null);
+  if(!cleanupId)return notice(tr("部屋が見つかりません。合言葉を確認してください","Room unavailable. Check the code."));
+  let data;
+  try{
+    await writeRoom({["players/"+uid]:{name:nick,score:0},revision:increment(1)});
+    data=(await get(roomRef())).val();
+    if(Object.entries(data.players).some(([id,p])=>id!==uid&&p.name===nick)){
+      try{await writeRoom({["players/"+uid]:null,revision:increment(1)});}
+      catch{watchRoom();return;}
+      return notice(tr("同じ名前がいます。戻って名前を変更してください","Go back and choose another name"));
+    }
+  }catch{
+    try{data=(await get(roomRef())).val();}catch{}
+    if(!data?.players?.[uid]||data.departed?.[uid])return notice(tr("参加できません。合言葉と待機中の部屋かを確認してください","Check the code and make sure the lobby is open."));
   }
   host=data.hostId===uid;
   history.replaceState(null,"",location.pathname+location.search);
@@ -1188,16 +1236,10 @@ async function action(id,player){
   }
   if(id==="leave"){
     if(!host){
-      await runTransaction(roomRef(),data=>{
-        if(!data?.players?.[uid] || !["end","lobby"].includes(data.status))return;
-        if(data.status==="end"){
-          data.departed={...data.departed,[uid]:true};
-        }else{
-          delete data.players[uid];
-        }
-        data.lastActiveAt=serverTimestamp();
-        return data;
-      },{applyLocally:false}).then(result=>{if(result.committed)leave();});
+      if(!["end","lobby"].includes(game.status))return;
+      const end=game.status==="end";
+      await writeRoom({[(end?"departed/":"players/")+uid]:end?true:null,revision:increment(1)});
+      if(game)leave();
       return;
     }
     if(host)return modal(tr("ルームを離れる？","Leave this room?"),"<p>"+tr("この部屋で再戦するには、ホストが必要です。","You need the host for a rematch.")+"</p>"+button("exit",tr("ホームに戻る","Back home"))+button("cancel",tr("キャンセル","Cancel"),"link"));
@@ -1211,9 +1253,9 @@ async function action(id,player){
     return;
   }
   if(id==="go"){
-    nick=nick.trim();
+    nick=nick.trim().replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g,"").slice(0,16);
     if(!nick){$("name").focus();return notice(tr("名前を入力してください","Enter your nickname"));}
-    localStorage.setItem("eigoNick",nick);
+    
     if(!entry){screen="menu";return render();}
     screen="join";render();id="enter";
   }
@@ -1222,15 +1264,16 @@ async function action(id,player){
     $("goal").value=goal;
     return;
   }
-  if(!uid||!connected)return notice(tr("接続中です。少し待ってもう一度お試しください","Connecting. Please try again shortly."));
+  if(!uid&&["make","enter"].includes(id))await ensureConnection();
+  if(!uid||(!connected&&!["make","enter"].includes(id)))return notice(tr("接続中です。少し待ってもう一度お試しください","Connecting. Please try again shortly."));
   if(id==="make"){
     goal=Number(goal);
     if(!Number.isSafeInteger(goal)||goal<1){$("goal").focus();return notice(tr("1以上の整数を入力してください","Enter a positive whole number"));}
     room=roomCode();
-    const result=await runTransaction(roomRef(),data=>data?undefined:{
-      hostId:uid,status:"lobby",goal,players:{[uid]:{name:nick,score:0}},round:0,session:1,lastActiveAt:serverTimestamp()
-    },{applyLocally:false});
-    if(!result.committed)return notice(tr("もう一度作成してください","Try again"));
+    cleanupId=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join("");
+    await update(ref(db),{["rooms/"+room]:{
+      cleanupId,hostId:uid,status:"lobby",goal,players:{[uid]:{name:nick,score:0}},round:0,session:1,revision:1,lastActiveAt:serverTimestamp()
+    },["expired/"+cleanupId]:room,["expiry/"+cleanupId]:serverTimestamp()});
     host=true;
     watchRoom();
     return;
@@ -1302,15 +1345,22 @@ async function connect(){
   const user=auth.currentUser || (await signInAnonymously(auth)).user;
   uid=user.uid;
   const saved=sessionStorage.getItem("eigoRoom");
-  if(saved&&!entry&&screen==="home"){
-    const data=(await get(ref(db,"rooms/"+saved))).val();
-    if(data?.players?.[uid]&&!data.departed?.[uid]&&screen==="home"){
+  cleanExpired().catch(()=>{});
+  if(saved&&!entry&&screen==="home"&&/^[A-Z0-9]{8}$/.test(saved)){
+    const data=await get(ref(db,"rooms/"+saved)).then(s=>s.val(),()=>null);
+    if(!data||data.departed?.[uid]||!data.cleanupId)sessionStorage.removeItem("eigoRoom");
+    if(data?.cleanupId&&data.players?.[uid]&&!data.departed?.[uid]&&screen==="home"){
       room=saved;
+      cleanupId=data.cleanupId;
       watchRoom();
     }
   }
 }
-connect().catch(()=>notice(tr("接続できません。ページを再読み込みしてください","Connection failed. Please reload.")));
+let connecting;
+function ensureConnection(){
+  return connecting??=connect().catch(()=>{connecting=null;notice(tr("接続できません。再読み込みしてください","Please reload."));});
+}
+if(sessionStorage.getItem("eigoRoom"))ensureConnection();
 </script>
 </body>
 </html>

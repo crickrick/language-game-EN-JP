@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Jb1MXgQs6ciHGDHkO0iekZQCYMuMjPLxuHxQohmLlx4=' https://www.gstatic.com/firebasejs/10.12.2/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y6om9oaSsl8imVkFIF0dEUAEHGe0+qMMtmo+d4FI/A0=' https://www.gstatic.com/firebasejs/10.12.2/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fa401c">
 <title>オンリーエイゴ（ニホンゴもあるよ！） | 学生団体EToE</title>
@@ -267,6 +267,8 @@ dialog:has(.policy) h2{font-size:clamp(18px,5.35vw,27px);letter-spacing:-.02em}
 }
 @media(max-width:375px){.tools .locale{padding-inline:8px;font-size:13px}.mark{font-size:15px}.tools .guide{white-space:nowrap}.mark svg{width:22px}}
 @media(max-height:740px) and (max-width:740px){.poster{width:min(76%,28svh)}.intro{gap:7px}.intro .primary{min-height:52px}.home{gap:12px}footer{padding-top:6px}}
+#network:has(span){display:flex;align-items:center;gap:8px;max-width:min(94vw,470px);padding:12px 10px 12px 16px;line-height:1.55;border:2px solid var(--yellow);z-index:12}
+#network button{background:var(--yellow);color:var(--ink);font-size:22px;min-width:42px;min-height:42px;padding:0;border-radius:50%}
 </style>
 </head>
 <body>
@@ -853,14 +855,14 @@ function showPolicy(kind){
     ["ルームで共有する情報","ニックネーム、匿名認証用のID、得点、お題と出題履歴、判定結果、最終操作時刻などをFirebaseに保存します。同じ部屋の参加者には名前や点数が表示され、ゲームの進行データが各端末に届きます。合言葉を知る人は待機中に参加できるため、本名や個人を特定できる情報は入力しないでください。"],
     ["保存期間と自動削除","最後にルームの状態が更新されてから24時間でアクセスを制限します。原則1時間ごとに期限切れの部屋を自動削除します。退出だけではすぐに消えず、処理の遅延や障害で削除が遅れる場合があります。"],
     ["端末に残る情報","ブラウザには表示言語、再接続用のルームコード、Firebaseの認証情報を保存します。ニックネームを次回入力用に保存しません。共用端末では遊び終えたらタブを閉じてください。サイトデータを消すと、同じプレイヤーとして再接続できなくなる場合があります。"],
-    ["外部サービス","サイト配信にGitHub Pages、文字の表示にGoogle Fonts、認証・同期にFirebaseを使います。各社はIPアドレスやブラウザ情報等を受け取ることがあります。匿名アカウントや各社の通信記録はルームの24時間削除の対象外です。Instagramはリンクを開いた場合に移動します。"],
+    ["外部サービス","サイト配信にFirebase HostingまたはGitHub Pages、文字の表示にGoogle Fonts、認証・同期にFirebaseを使います。各社はIPアドレスやブラウザ情報等を受け取ることがあります。匿名アカウントや各社の通信記録はルームの24時間削除の対象外です。Instagramはリンクを開いた場合に移動します。"],
     ["情報の取り扱いについて","EToEはこれらの情報を販売しません。内容の確認や削除のご相談は、イベントの担当者またはホームのEToE公式Instagramへ。公開コメントには個人情報や合言葉を書かないでください。"]
   ],[
     ["Who runs this game","EToE, a student group, uses data to identify players, manage rooms, sync play, reconnect devices and prevent abuse. The game does not record audio or spoken answers. We use no advertising or analytics tools."],
     ["Room data","Firebase stores nicknames, anonymous authentication IDs, scores, prompts, used words, scoring decisions and the last activity time. Players in the room see names and scores and receive game state on their devices. Anyone with the code can join an open lobby. Avoid real names and identifying details."],
     ["Retention","Room access expires 24 hours after the last change to its game state. Scheduled cleanup normally runs hourly. Leaving a room does not erase it immediately. Outages or processing delays may postpone deletion."],
     ["On your device","Your browser stores language preference, the room code for reconnecting and Firebase authentication data. We do not save your nickname for autofill. Close the tab on shared devices. Clearing site data may prevent you from rejoining as the same player."],
-    ["Other services","We use GitHub Pages for hosting, Google Fonts for typefaces and Firebase for authentication and game sync. Providers may receive your IP address and browser details. Anonymous accounts and provider logs are outside the 24-hour room cleanup. Instagram opens only if you follow its link."],
+    ["Other services","We use Firebase Hosting or GitHub Pages for hosting, Google Fonts for typefaces and Firebase for authentication and game sync. Providers may receive your IP address and browser details. Anonymous accounts and provider logs are outside the 24-hour room cleanup. Instagram opens only if you follow its link."],
     ["Your data","EToE does not sell your data. For questions or deletion requests, speak to the event organizer or message EToE via Instagram on the home screen. Never post personal information or room codes in public comments."]
   ]);
   const sources=terms?"":'<p class="providers"><a target="_blank" rel="noopener noreferrer" href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages</a> · <a target="_blank" rel="noopener noreferrer" href="https://developers.google.com/fonts/faq/privacy">Google Fonts</a> · <a target="_blank" rel="noopener noreferrer" href="https://firebase.google.com/support/privacy">Firebase</a></p>';
@@ -1142,6 +1144,75 @@ function confirmResult(kind,id){
     "<p>"+summary+"</p>"+button("confirm",say("確定する","Confirm"),"primary","check")+button("cancel",say("選び直す","Go back"),"link"));
 }
 
+// A disconnected socket alone cannot tell us whether the project is full.
+const WAIT_MS=10000;
+let listenersStarted=false, offlineTimer, requestTimer, waitForSocket, networkState="";
+function networkReason(error){
+  if(navigator.onLine===false)return "offline";
+  const code=String(error?.code||"").toLowerCase().replace(/_/g,"-");
+  if(/quota-exceeded|resource-exhausted|too-many-connections|limit-exceeded/.test(code))return "limit";
+  if(code==="auth/too-many-requests")return "rate";
+  if(/network|unavailable|disconnect|timeout/.test(code))return "slow";
+  return "";
+}
+function showNetwork(reason){
+  networkState=reason;
+  const area=$("network");
+  area.replaceChildren();
+  if(!reason)return;
+  if(reason==="reconnecting"){
+    area.textContent=tr("再接続中…","Reconnecting…");
+    return;
+  }
+  const text={
+    offline:tr("オフラインです。通信環境を確認してください。","You’re offline. Check your internet connection."),
+    limit:tr("サーバーの利用上限に達しました。時間をおいてお試しください。","Server usage limit reached. Please try again later."),
+    rate:tr("短時間に接続が集中しました。時間をおいてお試しください。","Too many requests. Please wait before trying again."),
+    slow:tr("接続に時間がかかっています。通信環境をご確認ください。全ルーム合計で同時100接続の上限に達している可能性もあります。","Connection is taking longer than usual. Check your network. The game may have reached its limit of 100 simultaneous connections across all rooms.")
+  }[reason];
+  const message=document.createElement("span");
+  message.textContent=text+(game&&reason!=="limit"&&reason!=="rate"?tr(" 自動で再接続します。"," Reconnecting automatically."):"");
+  const close=document.createElement("button");
+  close.type="button";
+  close.textContent="×";
+  close.setAttribute("aria-label",tr("通知を閉じる","Dismiss notice"));
+  close.onclick=()=>showNetwork("");
+  area.append(message,close);
+}
+function failedRequest(e){
+  const reason=networkReason(e);
+  if(reason)showNetwork(reason);
+  return !!reason;
+}
+function startListeners(){
+  if(listenersStarted)return;
+  listenersStarted=true;
+  onValue(ref(db,".info/serverTimeOffset"),s=>offset=s.val()||0);
+  onValue(ref(db,".info/connected"),s=>{
+    connected=s.val()===true;
+    clearTimeout(offlineTimer);
+    if(connected){
+      if(["reconnecting","offline","slow"].includes(networkState))showNetwork("");
+      waitForSocket?.();
+    }else if(game){
+      showNetwork(navigator.onLine===false?"offline":"reconnecting");
+      offlineTimer=setTimeout(()=>{if(!connected&&game)showNetwork(networkReason({code:"timeout"}));},WAIT_MS);
+    }
+  });
+}
+function waitConnected(){
+  if(connected)return Promise.resolve();
+  if(navigator.onLine===false)return Promise.reject({code:"offline-network"});
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{waitForSocket=null;reject({code:"timeout"});},WAIT_MS);
+    waitForSocket=()=>{clearTimeout(timer);waitForSocket=null;resolve();};
+    // A real read opens a new connection if the previous one went idle.
+    cleanExpired().catch(()=>{});
+  });
+}
+window.addEventListener("offline",()=>{if(game||busy)showNetwork("offline");});
+window.addEventListener("online",()=>{if(networkState==="offline")showNetwork(game&&!connected?"reconnecting":"");});
+
 function watchRoom(){
   unsubscribe?.();
   unsubscribe=onValue(roomRef(),snap=>{
@@ -1156,9 +1227,11 @@ function watchRoom(){
     clearTimeout(expiryTimer);
     expiryTimer=setTimeout(()=>{leave();cleanExpired().catch(()=>{});},Math.max(0,game.lastActiveAt+DAY-Date.now()-offset));
     renderRoom();
-  },()=>{leave();notice(tr("再度参加してください","Please rejoin"));});
+  },e=>{leave();if(!failedRequest(e))notice(tr("再度参加してください","Please rejoin"));});
 }
 function leave(){
+  clearTimeout(offlineTimer);
+  showNetwork("");
   clearTimeout(expiryTimer);
   unsubscribe?.();
   clearTimeout(roundTimer);
@@ -1289,7 +1362,7 @@ async function join(){
   const code=entry.normalize("NFKC").toUpperCase().replace(/[\s-]/g,"");
   if(!/^(?:[A-Z0-9]{4}|[A-Z0-9]{8})$/.test(code))return notice(tr("パスワードを確認してください","Check the room code"));
   room=code;
-  cleanupId=await get(ref(db,"rooms/"+room+"/cleanupId")).then(s=>s.val(),()=>null);
+  cleanupId=await get(ref(db,"rooms/"+room+"/cleanupId")).then(s=>s.val(),e=>{if(networkReason(e))throw e;return null;});
   if(!cleanupId)return notice(tr("部屋が見つかりません。合言葉を確認してください","Room unavailable. Check the code."));
   let data;
   try{
@@ -1300,8 +1373,9 @@ async function join(){
       catch{watchRoom();return;}
       return notice(tr("同じ名前がいます。戻って名前を変更してください","Go back and choose another name"));
     }
-  }catch{
-    try{data=(await get(roomRef())).val();}catch{}
+  }catch(e){
+    if(networkReason(e))throw e;
+    try{data=(await get(roomRef())).val();}catch(err){if(networkReason(err))throw err;}
     if(!data?.players?.[uid]||data.departed?.[uid])return notice(tr("参加できません。合言葉と待機中の部屋かを確認してください","Check the code and make sure the lobby is open."));
   }
   host=data.hostId===uid;
@@ -1315,6 +1389,7 @@ async function action(id,player){
   if(id==="locale"){
     lang=tr("en","ja");
     localStorage.setItem("eigoLang",lang);
+    if(networkState)showNetwork(networkState);
     render();
     return;
   }
@@ -1357,8 +1432,14 @@ async function action(id,player){
     $("goal").value=goal;
     return;
   }
-  if(!uid&&["make","enter"].includes(id))await ensureConnection();
-  if(!uid||(!connected&&!["make","enter"].includes(id)))return notice(tr("接続中です。少し待ってもう一度お試しください","Connecting. Please try again shortly."));
+  if(["make","enter"].includes(id)){
+    showNetwork("");
+    if(navigator.onLine===false)return showNetwork("offline");
+    await ensureConnection();
+    if(!uid||game)return;
+    await waitConnected();
+  }
+  if(!uid||!connected)return showNetwork(networkReason({code:"timeout"}));
   if(id==="make"){
     goal=Number(goal);
     if(!Number.isSafeInteger(goal)||goal<1){$("goal").focus();return notice(tr("1以上の整数を入力してください","Enter a positive whole number"));}
@@ -1412,9 +1493,10 @@ async function run(id,player){
   if(busy)return;
   busy=true;
   const timer=setTimeout(()=>notice(tr("通信中…","Connecting…")),750);
+  requestTimer=setTimeout(()=>showNetwork(networkReason({code:"timeout"})),WAIT_MS);
   try{await action(id,player);}
-  catch(e){console.error(e.code);notice(tr("操作できませんでした。接続やルームを確認してください","Check your connection and room, then retry."));}
-  finally{clearTimeout(timer);busy=false;}
+  catch(e){if(!failedRequest(e))notice(tr("操作できませんでした。接続やルームを確認してください","Check your connection and room, then retry."));}
+  finally{clearTimeout(requestTimer);clearTimeout(timer);busy=false;}
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-action]");
@@ -1428,19 +1510,15 @@ document.addEventListener("input",e=>{
 });
 sheet.addEventListener("cancel",()=>pendingAction=null);
 render();
-onValue(ref(db,".info/serverTimeOffset"),s=>offset=s.val()||0);
-onValue(ref(db,".info/connected"),s=>{
-  connected=s.val()===true;
-  $("network").textContent=!connected&&game?tr("再接続中…","Reconnecting…"):"";
-});
 async function connect(){
+  startListeners();
   await auth.authStateReady();
   const user=auth.currentUser || (await signInAnonymously(auth)).user;
   uid=user.uid;
   const saved=sessionStorage.getItem("eigoRoom");
-  cleanExpired().catch(()=>{});
   if(saved&&!entry&&screen==="home"&&/^[A-Z0-9]{8}$/.test(saved)){
-    const data=await get(ref(db,"rooms/"+saved)).then(s=>s.val(),()=>null);
+    await waitConnected();
+    const data=await get(ref(db,"rooms/"+saved)).then(s=>s.val(),e=>{if(networkReason(e))throw e;return null;});
     if(!data||data.departed?.[uid]||!data.cleanupId)sessionStorage.removeItem("eigoRoom");
     if(data?.cleanupId&&data.players?.[uid]&&!data.departed?.[uid]&&screen==="home"){
       room=saved;
@@ -1451,9 +1529,9 @@ async function connect(){
 }
 let connecting;
 function ensureConnection(){
-  return connecting??=connect().catch(()=>{connecting=null;notice(tr("接続できません。再読み込みしてください","Please reload."));});
+  return connecting??=connect().catch(e=>{connecting=null;throw e;});
 }
-if(sessionStorage.getItem("eigoRoom"))ensureConnection();
+if(sessionStorage.getItem("eigoRoom"))ensureConnection().catch(e=>{if(!failedRequest(e))notice(tr("再度参加してください","Please rejoin"));});
 </script>
 </body>
 </html>

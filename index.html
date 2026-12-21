@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y6om9oaSsl8imVkFIF0dEUAEHGe0+qMMtmo+d4FI/A0=' https://www.gstatic.com/firebasejs/10.12.2/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eP76fOqmMyp6TeQCjRTC5CZWfchO5jCztltpzL1x5jQ=' https://www.gstatic.com/firebasejs/10.12.2/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fa401c">
 <title>オンリーエイゴ（ニホンゴもあるよ！） | 学生団体EToE</title>
@@ -269,6 +269,33 @@ dialog:has(.policy) h2{font-size:clamp(18px,5.35vw,27px);letter-spacing:-.02em}
 @media(max-height:740px) and (max-width:740px){.poster{width:min(76%,28svh)}.intro{gap:7px}.intro .primary{min-height:52px}.home{gap:12px}footer{padding-top:6px}}
 #network:has(span){display:flex;align-items:center;gap:8px;max-width:min(94vw,470px);padding:12px 10px 12px 16px;line-height:1.55;border:2px solid var(--yellow);z-index:12}
 #network button{background:var(--yellow);color:var(--ink);font-size:22px;min-width:42px;min-height:42px;padding:0;border-radius:50%}
+
+dialog[open]:has(#guidePage){width:min(94%,530px);height:min(760px,91svh);max-height:94svh;padding:clamp(14px,4vw,24px);gap:12px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+#guidePage{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;text-align:left;font-size:16px;font-weight:500;line-height:1.65;padding:3px 6px 14px 2px;overflow-wrap:anywhere}
+#guidePage:focus-visible{outline:2px dashed var(--blue);outline-offset:2px}
+#guidePage>*{margin:0 0 12px}
+#guidePage h3{display:flex;align-items:center;gap:10px;font:400 clamp(18px,4.8vw,22px)/1.45 var(--heavy)}
+#guidePage small{background:var(--ink);color:var(--yellow);border-radius:24px;font:900 14px/1.5 "DM Sans",sans-serif;white-space:nowrap;padding:4px 10px}
+#guidePage h4{font-size:17px;font-weight:900;border-left:6px solid var(--red);padding-left:9px;margin:16px 0 6px}
+#guidePage b,#guidePage li::marker{color:#1036cc;font-weight:900}
+#guidePage :is(ul,ol){padding-left:1.5em}
+#guidePage li+li{margin-top:5px}
+#guidePage .talk{display:grid;gap:8px}
+#guidePage .talk p{background:var(--blue);color:white;font-weight:700;border-radius:16px 16px 16px 2px;justify-self:start;max-width:95%;padding:9px 14px}
+#guidePage .talk p:nth-child(even){background:var(--yellow);color:var(--ink);justify-self:end;border-radius:16px 16px 2px 16px}
+#guidePage .tip{font-weight:900;background:#fff1a5;padding:12px 14px;border-radius:14px;text-wrap:pretty}
+#guidePage .tip em{font-style:normal;color:#a62a09;font-weight:900}
+#guidePage .points{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;background:var(--ink);color:white;border-radius:12px;padding:10px 12px;font-weight:800}
+#guidePage strong{font:400 18px/1.5 var(--heavy);color:var(--yellow)}
+#guidePage .examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:5px;font-size:14px;font-weight:700}
+#guidePage .examples span{padding:5px 8px;background:white;border-radius:8px}
+#guideNav{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;gap:8px;padding-top:12px;border-top:2px solid #15151022}
+#guideNav span{display:flex;gap:4px}
+#guideNav i{width:7px;height:7px;background:#15151040;border-radius:10px}
+#guideNav i.here{width:16px;background:var(--blue)}
+#guideNav button{padding:6px 3px;border-radius:32px;font-size:16px;min-height:48px}
+#guideNav button:first-child{border:2px solid var(--ink)}
+
 </style>
 </head>
 <body>
@@ -871,11 +898,134 @@ function showPolicy(kind){
   sheet.scrollTop=0;
 }
 function help(){
-  modal(tr("遊び方","How to play"),`<p>${tr("2人以上で集まり、1人がルームを作ってパスワードを共有します。","Gather in person. One player creates a room and shares the code.")}</p>
-    ${tag("mic",tr("出題者","Clue-giver"))}<p>${tr("選んだ言語だけで、お題を言わずに説明。正解した人を選ぶと、2人に1点ずつ。","Give hints only in your chosen language without saying the word. Pick the correct guesser. You both get a point.")}</p>
-    ${tag("chat",tr("回答者","Guessers"))}<p>${tr("答えは好きな言語で、声に出して！ 出題者が別の言語を使ったら、本人より先に指摘した人だけに1点。","Guess aloud in any language. Catch a language slip before the speaker notices it and only you score a point.")}</p>
-    ${tag("trophy",tr("勝利条件","Winning"))}<p>${tr("目標点に先に届いた人が優勝。同時なら全員優勝！","First to reach the goal wins. Ties share the win!")}</p>${button("cancel",tr("わかった","Got it"))}`);
+  const pages=tr([
+    ["どんなゲーム？", `
+      <p>英語だけ、または日本語だけでヒントを出して、みんなにお題を当ててもらうゲームです。</p>
+      <div class="talk"><p>出題者　It's a fruit. It's red and round.</p><p>回答者　りんご！</p></div>
+      <p>正解すると、<b>出題者と正解した人に1点ずつ。</b>先に目標の点数に届いたら優勝です！</p>
+      <ul><li><b>2人以上</b>で同じ場所に集合（3人以上がおすすめ）</li><li>スマホなどを<b>1人1台</b>用意</li><li>答えは画面に入力せず、<b>声に出して</b>伝えます。</li></ul>
+      <p class="tip">難しい文法も、流暢な発音も必要ありません。知っている言葉を組み合わせてみよう！</p>`],
+    ["ゲームの準備", `
+      <p>全員が自分の端末でゲームを開き、ニックネームを入力して<b>「はじめる」</b>をタップします。</p>
+      <h4>ルームを作る人（1人）</h4>
+      <ol><li>「ルームを作る」を選びます。</li><li>何点先取で優勝かを決め、ルームを作成します。</li><li>待機室の<b>8文字のパスワード</b>を仲間に伝えます。</li></ol>
+      <h4>参加する人</h4>
+      <ol><li>「パスワードで参加」を選びます。</li><li>教えてもらったパスワードを入力し、「参加する」をタップします。</li></ol>
+      <p class="tip">全員の名前が揃ったら、ルームを作った人が「ゲーム開始」をタップ！</p>`],
+    ["出題者になったら", `
+      <p>出題者は1問ごとに交代します。<b>自分の画面をほかの人に見せないでね！</b></p>
+      <h4>① 説明に使う言語を選ぶ</h4>
+      <p>国籍に関係なく、挑戦したいほうを選んでOK！</p>
+      <div class="talk"><p>For Japanese ｜ 英語だけで説明<br>お題　apple<br>“It's a fruit. It's red and round.”</p><p>For Non-Japanese ｜ 日本語だけで説明<br>お題　おにぎり<br>「ご飯で作ります。三角の形が多いです」</p></div>
+      <h4>② 難易度を選ぶ</h4>
+      <p>難易度は<b>説明の難しさ</b>です。どれを選んでも得点は同じです。</p>
+      <div class="examples"><span>簡単　りんご</span><span>普通　掃除機</span><span>難しい　こだま</span><span>地獄級　罪悪感</span></div>
+      <h4>③ 声に出してヒントを出す</h4>
+      <p>画面にお題が出たら、<b>お題の言葉そのものは言わずに、選んだ言語だけ</b>で説明します。</p>
+      <p class="tip">難しすぎたら「難易度を選び直す」で別のお題に挑戦できます。</p>`],
+    ["回答者になったら", `
+      <p>説明をよく聞いて、わかったらすぐに<b>声に出して</b>答えましょう！</p>
+      <ul><li>回答は<b>早い者勝ち！</b></li><li>何度間違えてもOK！</li><li>日本語でも英語でも、<b>好きな言語</b>で回答OK！</li></ul>
+      <div class="talk"><p>出題者　“It's a fruit. It's red and round.”</p><p>回答者A　「トマト！」<br>回答者B　「りんご！」</p><p>出題者　「正解！」</p></div>
+      <p><b>回答の正誤は、出題者が判断します。</b></p>
+      <p class="tip">おおよそあってたら<em>正解にしちゃってOK！</em></p>`],
+    ["得点のルール", `
+      <h4>正解が出たら</h4>
+      <p>出題者は、最初に正解した人の名前をタップ。相手の名前を確認して<b>「確定する」</b>を押します。</p>
+      <p class="points">出題者と正解した人 <strong>＋1点ずつ</strong></p>
+      <h4>出題者が別の言語を話したら</h4>
+      <p>出題者が自分で気づくより先に、声に出して指摘しましょう。例えば、英語だけで説明しているときに……</p>
+      <div class="talk"><p>出題者　“It's red and… えーっと…”</p><p>回答者　「今、日本語しゃべった！」</p></div>
+      <p>出題者は「日本語を喋ってしまった！」を押し、<b>最初に指摘した人</b>を選んで確定します。日本語だけで説明中に英語を話したら「I spoke English!」を押します。</p>
+      <p class="points">最初に指摘した人だけ <strong>＋1点</strong></p>
+      <p class="tip">この場合、出題者は0点です。どちらの場合も、ほかの人に点は入りません。</p>`],
+    ["次の問題と優勝", `
+      <h4>次の出題者へ</h4>
+      <p>得点が確定すると、<b>約3秒後</b>に自動で次の問題に進みます。すぐに進むときは、出題者が「次へ」を押してください。</p>
+      <p>説明中も全員の点数が見られます。</p>
+      <h4>あと1点でリーチ！</h4>
+      <p>加点で優勝まであと1点になると、全員の画面に名前と<b>「リーチ！」</b>が表示されます。</p>
+      <h4>目標に届いたら優勝！</h4>
+      <p>最初に決めた点数に届いた人が優勝です。同じ問題で2人が目標に届いたら、<b>2人とも優勝！</b></p>
+      <p class="tip">細かいルールは君たちの好きなようにしてもらってOK！<br><em>伝わった瞬間をみんなで楽しもう！</em></p>`]
+  ],[
+    ["How it works", `
+      <p>Give clues in English only or Japanese only. Can your friends guess the word?</p>
+      <div class="talk"><p>Clue-giver　“It's a fruit. It's red and round.”</p><p>Guesser　“Apple!”</p></div>
+      <p>The clue-giver and the first correct guesser <b>each earn 1 point.</b> Reach the target score first to win!</p>
+      <ul><li>Gather <b>in person</b> with 2 or more players (3+ recommended).</li><li>Use <b>one phone or device per person.</b></li><li>Guess <b>out loud.</b> No typing needed!</li></ul>
+      <p class="tip">No need for perfect grammar or pronunciation. Use the words you know!</p>`],
+    ["Set up a room", `
+      <p>Everyone opens the game, enters a nickname and taps <b>“Let's play”.</b></p>
+      <h4>One player hosts</h4><ol><li>Choose “Create a room”.</li><li>Set the target score and create the room.</li><li>Share the <b>8-character room code</b> with your group.</li></ol>
+      <h4>Everyone else joins</h4><ol><li>Choose the option to join with a code.</li><li>Enter the code and tap “Join”.</li></ol>
+      <p class="tip">When everyone's name appears in the lobby, the host starts the game!</p>`],
+    ["Giving clues", `
+      <p>Take turns giving clues. <b>Keep your screen hidden from the guessers!</b></p>
+      <h4>1. Choose your clue language</h4><p>Choose either option, whatever your nationality.</p>
+      <div class="talk"><p>For Japanese · English only<br>Word　apple<br>“It's a fruit. It's red and round.”</p><p>For Non-Japanese · Japanese only<br>Word　おにぎり (rice ball)<br>「ご飯で作ります。三角の形が多いです」</p></div>
+      <h4>2. Pick a difficulty</h4><p>Difficulty is about <b>how hard the word is to explain.</b> All levels are worth the same points.</p>
+      <div class="examples"><span>Easy · apple</span><span>Normal · vacuum cleaner</span><span>Hard · echo</span><span>Hell · guilt</span></div>
+      <h4>3. Give clues out loud</h4><p>Use <b>only your chosen language</b> and never say the word itself.</p><p class="tip">Stuck? Choose the difficulty again to draw a different word.</p>`],
+    ["Guessing", `
+      <p>Listen to the clues and <b>say your guess out loud!</b></p>
+      <ul><li>The <b>first correct guess</b> wins the point.</li><li>Guess as many times as you like.</li><li>Answer in <b>any language!</b></li></ul>
+      <div class="talk"><p>Clue-giver　“It's a fruit. It's red and round.”</p><p>Player A　“Tomato!”<br>Player B　“りんご!”</p><p>Clue-giver　“Correct!”</p></div>
+      <p><b>The clue-giver decides what counts.</b></p><p class="tip">Close enough? Go ahead and give them the point!</p>`],
+    ["Scoring", `
+      <h4>Correct guess</h4><p>The clue-giver taps the first correct guesser's name, checks the name and taps <b>“Confirm”.</b></p>
+      <p class="points">Clue-giver + guesser <strong>+1 each</strong></p>
+      <h4>Language slip</h4><p>Call out a slip <b>before the clue-giver notices it.</b> For example, during English-only clues:</p>
+      <div class="talk"><p>Clue-giver　“It's red and… えーっと…”</p><p>Guesser　“That was Japanese!”</p></div>
+      <p>The clue-giver taps “I spoke Japanese!” or “I spoke English!”, selects the <b>first person to call it out</b> and confirms.</p>
+      <p class="points">First to spot it only <strong>+1 point</strong></p>
+      <p class="tip">The clue-giver gets zero for a slip. In both cases, everyone else gets zero.</p>`],
+    ["Next round & winning", `
+      <h4>Pass the turn</h4><p>Once points are confirmed, the next round starts in <b>about 3 seconds.</b> The clue-giver can tap “Next” to move on immediately.</p>
+      <p>You can see everyone's scores during clues.</p>
+      <h4>One to win!</h4><p>When a player scores and needs just one more point to win, everyone sees their name and <b>“ONE TO WIN!”</b></p>
+      <h4>Victory!</h4><p>Reach the target score first to win. If two players reach it together, <b>both win!</b></p>
+      <p class="tip">Feel free to make the little rules your own!<br>Enjoy that moment when it clicks for everyone!</p>`]
+  ]);
+  modal(tr("遊び方","How to play"),`
+    <article id="guidePage" tabindex="0" aria-labelledby="guideHeading"></article>
+    <nav id="guideNav" aria-label="${tr("ページ移動","Guide navigation")}">
+      <button type="button">← ${tr("戻る","Back")}</button>
+      <span aria-hidden="true">${pages.map(()=>"<i></i>").join("")}</span>
+      <button type="button" class="primary"></button>
+    </nav>`);
+  const page=sheet.querySelector("#guidePage"), nav=sheet.querySelector("#guideNav");
+  const [back,next]=nav.querySelectorAll("button");
+  let current=0, start=null;
+  function show(n){
+    if(n<0||n>=pages.length)return;
+    current=n;
+    const [title,body]=pages[n];
+    page.innerHTML=`<h3 id="guideHeading"><small>${n+1} / ${pages.length}</small>${title}</h3>${body}`;
+    page.scrollTop=0;
+    nav.querySelectorAll("i").forEach((dot,i)=>dot.classList.toggle("here",i===n));
+    back.disabled=n===0;
+    next.textContent=n===pages.length-1?tr("わかった","Got it"):tr("次へ →","Next →");
+    page.focus({preventScroll:true});
+  }
+  back.onclick=()=>show(current-1);
+  next.onclick=()=>current===pages.length-1?sheet.close():show(current+1);
+  page.onkeydown=nav.onkeydown=e=>{
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+      e.preventDefault();show(current+(e.key==="ArrowLeft"?-1:1));
+    }
+  };
+  page.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
+  page.ontouchcancel=()=>{start=null};
+  page.ontouchend=e=>{
+    if(!start)return;
+    const end=e.changedTouches[0], dx=end.clientX-start.clientX, dy=end.clientY-start.clientY;
+    start=null;
+    if(Math.abs(dx)>Math.max(50,Math.abs(dy)*1.6))show(current+(dx<0?1:-1));
+  };
+  show(0);
 }
+
 function render(){
   if(game) return renderRoom();
   const arrow=icon("arrow");
